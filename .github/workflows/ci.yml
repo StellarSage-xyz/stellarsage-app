@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            demo-agent/package-lock.json
+            e2e/package-lock.json
+      - name: Build worker app
+        working-directory: app
+        run: npm ci && npm run build
+      - name: Syntax-check demo scripts
+        working-directory: demo-agent
+        run: for f in *.js; do node --check "$f"; done
+      - name: Install e2e deps
+        working-directory: e2e
+        run: npm ci
+      - name: Wallet-connect browser check
+        run: |
+          (cd app && npx vite preview --port 4173 --strictPort &) 
+          npx --yes wait-on@8 -t 30000 http://localhost:4173/
+          node e2e/run.mjs http://localhost:4173/ e2e-shot.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-screenshot
+          path: e2e-shot.png
+          if-no-files-found: ignore
