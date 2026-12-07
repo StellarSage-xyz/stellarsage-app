@@ -28,6 +28,9 @@ jobs:
       - name: Install e2e deps
         working-directory: e2e
         run: npm ci
+      - name: Allow Chrome's sandbox on Ubuntu 24
+        # Ubuntu 23.10+ restricts unprivileged user namespaces, which Chrome's sandbox needs
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Wallet-connect browser check
         run: |
           (cd app && npx vite preview --port 4173 --strictPort &) 
