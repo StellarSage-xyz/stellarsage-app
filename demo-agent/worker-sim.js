@@ -1,33 +1,21 @@
-// Scripted worker: speaks the SSE protocol over fetch (no EventSource in Node) and auto-answers.
-// usage: node worker-sim.js <G-address> "<answer>"
-import { BACKEND, post } from './lib.js';
+// Scripted workers that go online and give a fixed answer.
+// usage: node worker-sim.js "<answer>" [--count N]
+// Keys: WORKER_SECRET (comma-separated for several). Missing ones are generated, onboarded for free and forgotten on exit.
+import { parseArgs } from 'node:util';
+import { Keypair } from '@stellar/stellar-sdk';
+import { runWorker } from './worker.js';
 
-const [worker, answer] = process.argv.slice(2);
-if (!worker || !answer) { console.error('usage: node worker-sim.js <G-address> "<answer>"'); process.exit(1); }
-
-const res = await fetch(`${BACKEND}/app/events?worker=${encodeURIComponent(worker)}`);
-if (!res.ok) { console.error(`connect failed: ${res.status} ${await res.text()}`); process.exit(1); }
-
-const decoder = new TextDecoder();
-let buf = '';
-for await (const chunk of res.body) {
-  buf += decoder.decode(chunk, { stream: true });
-  let i;
-  while ((i = buf.indexOf('\n\n')) >= 0) {
-    const frame = buf.slice(0, i);
-    buf = buf.slice(i + 2);
-    let event = 'message', data = '';
-    for (const line of frame.split('\n')) {
-      if (line.startsWith('event:')) event = line.slice(6).trim();
-      else if (line.startsWith('data:')) data += line.slice(5).trim();
-    }
-    if (!data) continue; // keep-alive comment
-    const payload = JSON.parse(data);
-    if (event === 'connected') console.log(`[${worker.slice(0, 6)}] connected`);
-    if (event === 'question') {
-      const r = await post('/app/answer', { questionId: payload.questionId, workerId: worker, answer });
-      console.log(`[${worker.slice(0, 6)}] Q${payload.questionId} "${payload.question}" → "${answer}" (${r.status})`);
-    }
-  }
+const { values, positionals: [answer] } = parseArgs({ allowPositionals: true, options: { count: { type: 'string' } } });
+const secrets = (process.env.WORKER_SECRET ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+const count = Number(values.count ?? (secrets.length || 1));
+if (!answer || !Number.isInteger(count) || count < 1 || count > 50) {
+  console.error('usage: node worker-sim.js "<answer>" [--count 1..50]');
+  process.exit(1);
 }
-console.log(`[${worker.slice(0, 6)}] stream closed`);
+
+const stop = new AbortController();
+for (const sig of ['SIGINT', 'SIGTERM']) process.once(sig, () => { console.log('\nstopping'); stop.abort(); });
+
+const keys = Array.from({ length: count }, (_, i) => (secrets[i] ? Keypair.fromSecret(secrets[i]) : Keypair.random()));
+await Promise.all(keys.map((kp) => runWorker(kp, answer, { signal: stop.signal })));
+process.exit(0);
