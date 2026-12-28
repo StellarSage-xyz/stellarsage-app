@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--#include head.html -->
+<title>Ask a question · StellarSage</title>
+<meta name="description" content="Ask a question and pay in testnet USDC. If people agree on an answer you get it, otherwise you are refunded.">
+</head>
+<body class="app-page">
+<!--#include app-header.html -->
+<main class="glow-hero app-main">
+  <div class="app-col">
+    <h1 class="h2">Ask a question</h1>
+    <p class="lead">Pay once, in testnet USDC. If people don’t agree on an answer, you get all of it back.</p>
+    <div id="view" aria-busy="true" data-state="loading">
+      <section class="panel"><p class="hint"><span class="spinner" aria-hidden="true"></span>Loading…</p></section>
+    </div>
+    <div id="extra"></div>
+    <div id="announce" class="sr-only" role="status"></div>
+    <noscript><p class="notice err">This page needs JavaScript.</p></noscript>
+  </div>
+</main>
+<script type="module" src="/src/ask.js"></script>
+</body>
+</html>
