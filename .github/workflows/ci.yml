@@ -19,26 +19,31 @@ jobs:
             app/package-lock.json
             demo-agent/package-lock.json
             e2e/package-lock.json
-      - name: Build worker app
+      - name: Test and build the app
         working-directory: app
-        run: npm ci && npm run build
-      - name: Syntax-check demo scripts
+        run: npm ci && npm test && npm run build
+      - name: Check the initial JavaScript stays under 100 KB gzipped
+        working-directory: app
+        run: node size-check.js
+      - name: Install and syntax-check the demo agents
         working-directory: demo-agent
-        run: for f in *.js; do node --check "$f"; done
+        run: npm ci && for f in *.js; do node --check "$f"; done
+      - name: No high or critical advisories
+        run: for d in app demo-agent e2e; do (cd "$d" && npm audit --audit-level=high) || exit 1; done
       - name: Install e2e deps
         working-directory: e2e
-        run: npm ci
+        run: npm ci && npx puppeteer browsers install chrome
       - name: Allow Chrome's sandbox on Ubuntu 24
         # Ubuntu 23.10+ restricts unprivileged user namespaces, which Chrome's sandbox needs
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - name: Wallet-connect browser check
-        run: |
-          (cd app && npx vite preview --port 4173 --strictPort &) 
-          npx --yes wait-on@8 -t 30000 http://localhost:4173/
-          node e2e/run.mjs http://localhost:4173/ e2e-shot.png
+      - name: Browser tests against the stub backend
+        working-directory: e2e
+        run: npm test
+        env:
+          SHOTS: ${{ github.workspace }}/shots
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: e2e-screenshot
-          path: e2e-shot.png
+          name: screenshots
+          path: shots
           if-no-files-found: ignore
