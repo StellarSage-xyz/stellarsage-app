@@ -13,9 +13,7 @@ export class UnsafeTransactionError extends Error {
 }
 const must = (ok, detail) => { if (!ok) throw new UnsafeTransactionError(detail); };
 
-// 10 XLM. Most payments need far less, but one that also renews the contract's storage rent took 4.5 XLM on testnet.
-// The platform pays it; the backend has its own, lower limit on what it sponsors.
-const MAX_FEE_STROOPS = 100_000_000n;
+const MAX_FEE_STROOPS = 2_000_000n; // 0.2 XLM: the backend refuses to sponsor more than this
 const LOGIN_MAX_SECONDS = 15 * 60;
 
 function parse(txXdr, passphrase) {

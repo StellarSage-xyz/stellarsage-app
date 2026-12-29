@@ -4,6 +4,7 @@ import { rpc, TransactionBuilder, Contract, Address, Networks, nativeToScVal, BA
 export const BACKEND = (process.env.BACKEND_URL ?? 'http://localhost:4000').replace(/\/+$/, '');
 export const HORIZON = process.env.HORIZON_URL ?? 'https://horizon-testnet.stellar.org';
 export const PASSPHRASE = process.env.NETWORK_PASSPHRASE ?? Networks.TESTNET;
+const MAX_FEE_STROOPS = 2_000_000n; // 0.2 XLM, the most the backend sponsors
 export const rpcServer = new rpc.Server(process.env.SOROBAN_RPC_URL ?? 'https://soroban-testnet.stellar.org');
 export const link = (hash) => `https://stellar.expert/explorer/testnet/tx/${hash}`;
 export const sleep = (ms) => new Promise((res) => { setTimeout(res, ms); });
@@ -73,6 +74,7 @@ export async function buildSignedSubmit(kp, challenge) {
     .setTimeout(120)
     .build();
   const prepared = await rpcServer.prepareTransaction(tx);
+  if (BigInt(prepared.fee) > MAX_FEE_STROOPS) throw new Error(`refusing to sign: network fee of ${prepared.fee} stroops is too high`);
   prepared.sign(kp);
   return prepared;
 }
