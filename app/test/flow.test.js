@@ -1,7 +1,7 @@
 // The money path without a browser: following a question, the event stream, and amounts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ApiError } from '../src/lib/api.js';
+import { ApiError, api } from '../src/lib/api.js';
 import { friendly } from '../src/lib/dom.js';
 import { formatStroops, toStroops } from '../src/lib/money.js';
 import { follow } from '../src/lib/question.js';
@@ -121,4 +121,27 @@ test('money: exact strings, no floats', () => {
   assert.equal(toStroops('922337203685.4775807'), 9223372036854775807n);
   assert.deepEqual([0n, 666_666n, 2_500_000n, 10_000_000n, '12345678'].map(formatStroops), ['0.00', '0.0666666', '0.25', '1.00', '1.2345678']);
   for (const bad of ['', '-1', '1.12345678', 'abc']) assert.throws(() => toStroops(bad));
+});
+
+test('follow: a question that can no longer be paid ends at once', async () => {
+  const h = harness({ pay: [err(400, 'not_payable')], dispatch: [unpaid], p: { fresh: true } });
+  assert.equal((await h.run).error.code, 'not_payable');
+  assert.equal(count(h.calls, 'pay'), 1);
+});
+test('api: cancelling and timing out work without AbortSignal.any', async (t) => {
+  const { any } = AbortSignal;
+  t.after(() => { AbortSignal.any = any; });
+  AbortSignal.any = undefined;
+  const hang = (_url, { signal }) => new Promise((_, reject) => {
+    if (signal.aborted) reject(signal.reason);
+    signal.addEventListener('abort', () => reject(signal.reason));
+  });
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ fine: true }));
+  assert.equal((await api('http://x/', { signal: new AbortController().signal })).fine, true);
+  globalThis.fetch.mock.mockImplementation(hang);
+  await assert.rejects(api('http://x/', { signal: new AbortController().signal, timeout: 20 }), { code: 'offline' });
+  const ctl = new AbortController();
+  const p = api('http://x/', { signal: ctl.signal });
+  ctl.abort();
+  await assert.rejects(p, { name: 'AbortError' });
 });

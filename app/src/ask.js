@@ -1,7 +1,7 @@
 import './menu.js';
 import { api, getConfig } from './lib/api.js';
 import { txLink } from './lib/config.js';
-import { announce, extLink, friendly, h, notice, primary, run, secondary, show } from './lib/dom.js';
+import { clearFailure, announce, extLink, friendly, h, notice, primary, run, secondary, show } from './lib/dom.js';
 import { fundsScreen, refreshFunds, session, start, state } from './lib/gate.js';
 import { formatStroops, toStroops } from './lib/money.js';
 import { follow } from './lib/question.js';
@@ -63,11 +63,12 @@ function compose(message) {
     onsubmit: (e) => {
       e.preventDefault();
       problem.hidden = true;
+      clearFailure(form);
       if (!text.value.trim()) return fail('Type your question first.', text);
       const options = optionsOf(draft);
       if (options && options.length < 2) return fail('Add at least two choices.', choicesBox.querySelector('input'));
       if (options && new Set(options.map((o) => o.toLowerCase())).size !== options.length) return fail('Each choice must be different.', choicesBox.querySelector('input'));
-      return run(submit, 'Checking…', async () => { await prepare(); review(); }, (err) => gate.recover(err));
+      return run(submit, 'Checking…', async () => { if (!wallet.current()) return gate.next(); await prepare(); return review(); }, (err) => gate.recover(err));
     },
   },
   h('div', { class: 'field-head' }, h('label', { for: 'question', class: 'label' }, 'Question'), count),
@@ -119,21 +120,39 @@ function review() {
       row('If people agree', 'You get the answer, and they get paid'),
       row('If they don’t', 'You get all of it back')),
     crowd(c.onlineWorkers),
-    primary(`Pay ${usdc(c.amountStroops)}`, (e) => run(e.currentTarget, 'Preparing…', (say) => pay(c, say), (err) => gate.recover(err)), { id: 'pay-btn' }),
+    primary(`Pay ${usdc(c.amountStroops)}`, ({ currentTarget: btn }) => {
+      const here = () => btn.isConnected; // false once this screen has been left
+      return run(btn, 'Preparing…', (say) => pay(c, say, here), (err) => !here() || gate.recover(err));
+    }, { id: 'pay-btn' }),
     secondary('Edit question', () => compose(), { id: 'edit-btn' })));
 }
 
-async function pay(c, say) {
+// Nothing is saved or sent if the person leaves the review screen or switches wallets before the signature is back.
+async function pay(c, say, here) {
   const { config } = state;
-  const payer = wallet.current().address;
+  const { payer } = c;
+  const switched = () => {
+    if (wallet.current()?.address === payer) return false;
+    challenge = null;
+    gate.next();
+    return true;
+  };
+  if (switched()) return;
+  if (new Date(c.expiresAt) - Date.now() < 6 * 60_000) { // signing and sending must fit in the time left
+    await prepare();
+    if (!here()) return;
+    c = challenge;
+  }
   const s = await wallet.stellar();
   const details = { passphrase: config.networkPassphrase, contractId: config.contractId, sacId: config.asset.sacId, payer, questionId: c.questionId, amountStroops: String(c.amountStroops) };
   const unsigned = await s.buildSubmit(details, config.rpcUrl).catch((e) => {
-    if (e.code) throw e;
+    if (e?.code === 'unsafe_transaction') throw e;
     throw new Error('We couldn’t prepare the payment on the Stellar network. Nothing was charged. Please try again.');
   });
+  if (!here() || switched()) return;
   if (!wallet.isTest()) say('Waiting for your wallet…');
   const signedXdr = await wallet.sign(unsigned);
+  if (!here() || switched()) return;
   const p = {
     questionId: c.questionId, accessToken: c.accessToken, payer, question: c.question, options: c.options,
     signedXdr, xdrExpiresAt: s.expiresAt(signedXdr, config.networkPassphrase), signedAt: Date.now(),

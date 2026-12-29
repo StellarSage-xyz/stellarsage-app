@@ -41,12 +41,14 @@ export const notice = (kind, ...children) => h('p', { class: `notice ${kind}`, r
 export const primary = (label, onclick, props = {}) => h('button', { type: 'button', class: 'cta', onclick, ...props }, label);
 export const secondary = (label, onclick, props = {}) => h('button', { type: 'button', class: 'quiet', onclick, ...props }, label);
 
+// Removes only what run() added; a form's own message line stays.
+export const clearFailure = (box) => box?.querySelector(':scope > [data-failure]')?.remove();
+
 // Runs an async action from a button: blocks double clicks, shows progress, reports failure next to the button.
 export async function run(btn, busyLabel, action, onError) {
   if (btn.getAttribute('aria-disabled') === 'true') return;
   const label = [...btn.childNodes];
-  const old = btn.parentElement?.querySelector(':scope > .notice.err');
-  old?.remove();
+  clearFailure(btn.parentElement);
   const say = (text) => btn.replaceChildren(h('span', { class: 'spinner', 'aria-hidden': 'true' }), text);
   btn.setAttribute('aria-disabled', 'true');
   say(busyLabel);
@@ -55,7 +57,9 @@ export async function run(btn, busyLabel, action, onError) {
     await action(say);
   } catch (e) {
     if (onError?.(e)) return;
-    btn.before(notice('err', friendly(e)));
+    const failure = notice('err', friendly(e));
+    failure.dataset.failure = '';
+    btn.before(failure);
   } finally {
     btn.removeAttribute('aria-disabled');
     btn.replaceChildren(...label);

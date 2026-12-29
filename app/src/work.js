@@ -236,6 +236,10 @@ async function loadEarnings() {
     if (!extra.childElementCount) extra.replaceChildren(h('section', { class: 'panel plain' }, h('h2', {}, 'Your earnings'), notice('info', 'We couldn’t load your earnings just now.')));
     return;
   }
+  // A result that arrived while we were offline is not sent again, so take it from the history.
+  const missed = me.recent.find((r) => ['resolved', 'refunded'].includes(r.outcome) && queue.some((q) => q.answered && q.questionId === r.questionId));
+  if (missed) { showResult(missed); return; } // loads the earnings again
+
   const stat = (value, label) => h('div', {}, h('dt', { class: 'stat-label' }, label), h('dd', { class: 'stat-num' }, value));
   const tag = (r) => (r.outcome === 'resolved' ? (r.matched ? ['resolved', `+${usdc(r.earnedStroops)}`] : ['refunded', 'No match']) : r.outcome === 'refunded' ? ['refunded', 'Refunded'] : ['in_progress', 'Open']);
   extra.replaceChildren(h('section', { class: 'panel plain', id: 'earnings' }, h('h2', {}, 'Your earnings'),

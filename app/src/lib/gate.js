@@ -13,12 +13,13 @@ export const session = () => {
 };
 export const short = (a) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
-export async function signOut() {
+// Signs out here at once; telling the service happens in the background.
+export function signOut() {
   const token = session()?.token;
   sessionStore.set(null);
   wallet.forget();
   state.funds = null;
-  if (token) await api('/auth/logout', { method: 'POST', body: {}, token }).catch(() => {});
+  if (token) api('/auth/logout', { method: 'POST', body: {}, token }).catch(() => {});
 }
 
 export async function refreshFunds() {
@@ -51,7 +52,7 @@ export function drawAccount() {
     h('p', { class: 'label' }, 'Balance'),
     h('p', { class: 'panel-balance' }, balance ?? 'Not loaded yet'),
     wallet.isTest(w) && testKey(),
-    secondary('Sign out', async () => { await signOut(); setOpen(false); drawAccount(); onSignOut(); }, { id: 'sign-out' }));
+    secondary('Sign out', () => { signOut(); setOpen(false); drawAccount(); onSignOut(); }, { id: 'sign-out' }));
   const btn = h('button', { type: 'button', class: 'account', 'aria-expanded': 'false', 'aria-controls': 'account-panel' },
     h('span', { class: 'sr-only' }, 'Account '),
     h('span', { class: 'account-balance' }, balance ?? ''),

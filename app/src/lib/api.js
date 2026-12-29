@@ -10,7 +10,12 @@ export const offline = () => new ApiError('offline', { code: 'offline' });
 
 // ok: extra statuses to return instead of throwing (the 402 challenge).
 export async function api(path, { method = 'GET', body, headers = {}, token, signal, timeout = 30000, ok = [] } = {}) {
-  const timer = AbortSignal.timeout(timeout);
+  // Not AbortSignal.any(): Safari has it only since 17.4.
+  const ctl = new AbortController();
+  const stop = () => ctl.abort();
+  const timer = setTimeout(stop, timeout);
+  if (signal?.aborted) stop();
+  signal?.addEventListener('abort', stop, { once: true });
   let res, data;
   try {
     res = await fetch(`${BACKEND}${path}`, {
@@ -21,13 +26,16 @@ export async function api(path, { method = 'GET', body, headers = {}, token, sig
         ...headers,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: signal ? AbortSignal.any([signal, timer]) : timer,
+      signal: ctl.signal,
       cache: 'no-store',
     });
-    data = await res.json().catch(() => null);
+    data = await res.json().catch((e) => { if (ctl.signal.aborted) throw e; return null; });
   } catch (e) {
     if (signal?.aborted) throw e;
     throw offline();
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', stop);
   }
   if (res.ok || ok.includes(res.status)) {
     if (!data) throw new ApiError('unexpected response', { status: 502, code: 'bad_response' });

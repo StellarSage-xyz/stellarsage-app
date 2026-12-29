@@ -154,6 +154,112 @@ describe('app', { concurrency: LIVE ? 1 : 4 }, () => {
     assert.match(await text(page), /price or payment details changed/);
   });
 
+  scenario('ask: failures, an old quote, leaving the review and a switched wallet never cost money by surprise', stubOnly, async (s) => {
+    const page = await s.page('/ask');
+    await enter(page);
+    await s.fund(page);
+    await clickText(page, 'Check again now');
+    await at(page, 'compose');
+    let mode = 'oracle-down';
+    let quotes = 0;
+    let paid = 0;
+    let release;
+    await page.setRequestInterception(true);
+    page.on('request', async (r) => {
+      const { pathname } = new URL(r.url());
+      if (pathname === '/sponsor/pay') paid += 1;
+      if (pathname === '/oracle' && !r.headers()['x-question-id']) {
+        if (mode === 'oracle-down') return r.abort();
+        quotes += 1;
+        if (mode === 'old-quote') {
+          mode = null;
+          const res = await fetch(r.url(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: r.postData() });
+          return r.respond({ status: 402, contentType: 'application/json', body: JSON.stringify({ ...await res.json(), expiresAt: new Date(Date.now() + 1000).toISOString() }) });
+        }
+      }
+      if (pathname === '/stub/rpc' && mode === 'rpc-error') return r.respond({ contentType: 'application/json', body: JSON.stringify({ jsonrpc: '2.0', id: 1, error: { code: -32603, message: 'internal error' } }) });
+      if (pathname === '/stub/rpc' && mode === 'rpc-slow') await new Promise((go) => { release = go; });
+      return r.continue();
+    });
+    const says = (re) => page.waitForFunction((x) => new RegExp(x).test(document.getElementById('view').innerText), { polling: 100 }, re.source);
+
+    // The form still explains itself after a failed request.
+    await page.type('#question', 'Typo?');
+    await click(page, '#review-btn');
+    await says(/can’t reach StellarSage/);
+    await page.$eval('#question', (t) => { t.value = ''; });
+    await click(page, '#review-btn');
+    await says(/Type your question first/);
+    assert.doesNotMatch(await text(page), /can’t reach/);
+
+    // A node error says that nothing was charged.
+    mode = 'rpc-error';
+    await page.type('#question', 'Typo?');
+    await click(page, '#review-btn');
+    await click(page, '#pay-btn');
+    await says(/Nothing was charged/);
+
+    // Leaving while the payment is being prepared cancels it.
+    mode = 'rpc-slow';
+    await click(page, '#pay-btn');
+    while (!release) await new Promise((r) => { setTimeout(r, 20); });
+    await click(page, '#edit-btn');
+    mode = null;
+    release();
+    await new Promise((r) => { setTimeout(r, 1500); });
+    assert.equal(await stateOf(page), 'compose');
+    assert.equal(paid, 0);
+
+    // Another tab switched wallets: sign in again instead of paying for someone else's quote.
+    await click(page, '#review-btn');
+    await at(page, 'review');
+    const mine = await page.evaluate(() => localStorage['stellarsage.wallet']);
+    await page.evaluate(() => { localStorage['stellarsage.wallet'] = JSON.stringify({ id: 'xbull', name: 'Other', address: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5' }); });
+    await click(page, '#pay-btn');
+    await at(page, 'signin');
+    assert.equal(paid, 0);
+
+    // A quote that is about to expire is replaced before anything is signed.
+    await page.evaluate((w) => { localStorage['stellarsage.wallet'] = w; }, mine);
+    await page.reload();
+    await at(page, 'compose');
+    mode = 'old-quote';
+    quotes = 0;
+    await askQuestion(page, 'Still valid?');
+    await at(page, 'refunded'); // nobody is online
+    assert.equal(quotes, 2);
+    assert.equal(paid, 1);
+  }, { quorumTimeoutMs: 1500 });
+
+  scenario('work: a result missed while offline is shown, and signing out does not wait for the network', stubOnly, async (s) => {
+    const page = await s.page('/work');
+    await enter(page);
+    await click(page, '#online-btn');
+    await until(page, () => /You’re online/.test(document.getElementById('link')?.textContent));
+    const person = await s.other();
+    const asker = await person.newPage();
+    await asker.goto(`${s.url}/ask`);
+    await enter(asker);
+    await s.fund(asker);
+    await clickText(asker, 'Check again now');
+    await askQuestion(asker, 'Anyone there?');
+    await at(page, 'question');
+    await page.$eval('.option', (b) => b.click());
+    await at(page, 'answered');
+    await page.setOfflineMode(true);
+    s.stub.dropStreams();
+    await at(asker, 'refunded');
+    await page.setOfflineMode(false);
+    await until(page, () => /asker was refunded/.test(document.getElementById('view').innerText));
+
+    await page.setRequestInterception(true);
+    page.on('request', (r) => { if (!r.url().endsWith('/auth/logout')) r.continue(); }); // never answered
+    await click(page, '.account');
+    await click(page, '#sign-out');
+    await page.waitForFunction(() => document.getElementById('view').dataset.state === 'connect', { polling: 50, timeout: 2000 });
+    await person.close();
+  }, { quorumTimeoutMs: 5000 });
+
   scenario('work: go online, answer with a button and by typing, get paid', {}, async (s) => {
     const page = await s.page('/work', { secret: workerSecret(2) });
     await enter(page);
