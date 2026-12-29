@@ -25,10 +25,10 @@ export async function runWorker(kp, answer, { signal, backend = BACKEND, log = c
       token ??= await login(kp, { backend, signal });
       const res = await fetch(`${backend}/app/events`, { headers: { authorization: `Bearer ${token}` }, signal });
       if (!res.ok) {
-        const { code } = await res.json().catch(() => ({}));
+        const { code, error } = await res.json().catch(() => ({}));
         if (res.status === 401) token = null; // expired: log in again
         if (code === 'not_onboarded') { log(`[${name}] onboarding`); await onboard(kp, { backend, signal }); continue; }
-        throw new Error(`HTTP ${res.status} ${code ?? ''}`);
+        throw Object.assign(new Error(`HTTP ${res.status} ${error ?? code ?? ''}`), { code });
       }
       for await (const { event, data } of frames(res.body)) {
         onEvent(event, data);
@@ -45,6 +45,7 @@ export async function runWorker(kp, answer, { signal, backend = BACKEND, log = c
       throw new Error('stream closed');
     } catch (e) {
       if (signal.aborted) return;
+      if (e.code === 'trustline_unusable') { log(`[${name}] ${e.message}; stopping`); return; } // retrying can't fix this
       const ms = wait(attempt++);
       log(`[${name}] ${e.message}; retrying in ${Math.round(ms / 1000)}s`);
       await pause(ms, signal);
