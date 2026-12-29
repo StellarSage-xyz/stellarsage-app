@@ -20,7 +20,7 @@ export default defineConfig(({ command }) => ({
     // The wallets kit's deps (wallet-connect, HOT) reference Node's `global`; without this the connect flow breaks.
     global: 'globalThis',
     // Read from the shell only, never from a leftover .env: a production build defaults to its own origin.
-    'import.meta.env.VITE_BACKEND_URL': JSON.stringify(process.env.VITE_BACKEND_URL ?? (command === 'serve' ? 'http://localhost:4000' : '')),
+    __BACKEND_URL__: JSON.stringify(process.env.VITE_BACKEND_URL ?? (command === 'serve' ? 'http://localhost:4000' : '')),
   },
   css: {
     postcss: {
