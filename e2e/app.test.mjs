@@ -2,7 +2,7 @@
 // Against a real backend on testnet:  BASE_URL=http://localhost:4000 PAYER_SECRET=S... npm test
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
-import { LIVE, askQuestion, at, check, click, clickText, enter, launch, payerSecret, quit, setup, stateOf, text, until } from './helpers.mjs';
+import { LIVE, askQuestion, at, check, click, clickText, enter, launch, payerSecret, quit, setup, stateOf, text, until, workerSecret } from './helpers.mjs';
 
 before(launch);
 after(quit);
@@ -155,10 +155,10 @@ describe('app', { concurrency: LIVE ? 1 : 4 }, () => {
   });
 
   scenario('work: go online, answer with a button and by typing, get paid', {}, async (s) => {
-    const page = await s.page('/work');
+    const page = await s.page('/work', { secret: workerSecret(2) });
     await enter(page);
     await check(page, 'work-offline');
-    assert.match(await text(page, '#earnings'), /No payouts yet/);
+    if (!LIVE) assert.match(await text(page, '#earnings'), /No payouts yet/);
     await click(page, '#online-btn');
     await until(page, () => /You’re online/.test(document.getElementById('link')?.textContent));
     await check(page, 'work-online');
@@ -203,7 +203,7 @@ describe('app', { concurrency: LIVE ? 1 : 4 }, () => {
   }, { quorumTimeoutMs: 20000 });
 
   scenario('work: a newer tab takes over and the older one stays offline', {}, async (s) => {
-    const first = await s.page('/work');
+    const first = await s.page('/work', { secret: workerSecret(0) });
     await enter(first);
     await click(first, '#online-btn');
     await until(first, () => /You’re online/.test(document.getElementById('link')?.textContent));
@@ -259,7 +259,7 @@ describe('app', { concurrency: LIVE ? 1 : 4 }, () => {
   });
 
   scenario('account: export the test key, sign out, landing and about pages', {}, async (s) => {
-    const page = await s.page('/work');
+    const page = await s.page('/work', { secret: workerSecret(0) });
     await enter(page);
     const address = await page.evaluate(() => JSON.parse(localStorage['stellarsage.wallet']).address);
     await page.reload();

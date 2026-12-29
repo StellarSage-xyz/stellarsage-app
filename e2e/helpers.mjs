@@ -13,6 +13,11 @@ export const LIVE = (process.env.BASE_URL ?? '').replace(/\/+$/, '');
 const SHOTS = process.env.SHOTS; // folder for screenshots at 375 and 1280 px
 const STEP = LIVE ? 120_000 : 10_000;
 
+// A real backend limits sponsored accounts per hour, so live runs share three workers.
+const pool = LIVE ? [0, 1, 2].map((i) => { const s = process.env.WORKER_SECRETS?.split(',')[i]?.trim(); return s ? Keypair.fromSecret(s) : Keypair.random(); }) : [];
+const onboarded = new Set();
+export const workerSecret = (i) => pool[i]?.secret();
+
 let browser;
 export const launch = async () => { browser = await puppeteer.launch({ headless: true, protocolTimeout: 180_000 }); };
 export const quit = () => browser?.close();
@@ -49,9 +54,10 @@ export async function setup(options) {
     },
     // Scripted people who answer through the API. answers: one per person.
     async workers(answers) {
-      await Promise.all(answers.map(async (answer) => {
-        const kp = Keypair.random();
-        await onboard(kp, { backend: url });
+      await Promise.all(answers.map(async (answer, i) => {
+        const kp = pool[i] ?? Keypair.random();
+        if (!onboarded.has(kp.publicKey())) await onboard(kp, { backend: url });
+        onboarded.add(kp.publicKey());
         await new Promise((ready) => {
           runWorker(kp, answer, { backend: url, signal: stop.signal, log: () => {}, onEvent: (e) => e === 'connected' && ready() });
         });
