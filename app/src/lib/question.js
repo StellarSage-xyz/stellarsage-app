@@ -4,7 +4,7 @@ import { api, ApiError } from './api.js';
 
 export const ENDINGS = ['resolved', 'refunded', 'not_paid', 'unknown'];
 // Refusals after which this signed payment can never go through.
-const FATAL_PAY_CODES = ['payment_would_fail', 'invalid_transaction', 'invalid_request'];
+const FATAL_PAY_CODES = ['payment_would_fail', 'invalid_transaction', 'invalid_request', 'fee_cap'];
 const LANDING_GRACE_MS = 20000; // a payment sent at the last second may need a few seconds to show up
 
 // p: {questionId, payer, accessToken?, signedXdr?, xdrExpiresAt?}. Without signedXdr we only watch.

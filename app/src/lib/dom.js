@@ -62,13 +62,20 @@ export async function run(btn, busyLabel, action, onError) {
   }
 }
 
+const LIMITS = {
+  too_many_unpaid: 'You have several questions you haven’t paid for yet. They expire after a few minutes. Please try again then.',
+  fee_cap: 'We’ve paid all the network fees we can for today, so we can’t send your payment. Please try again tomorrow.',
+  onboarding_cap: 'We’ve set up as many free accounts as we can today. Please try again tomorrow, or use a wallet that already holds USDC.',
+};
+
 export function friendly(e) {
   const text = e?.message || (typeof e === 'string' ? e : '');
   if (e?.code === 'offline') return 'We can’t reach StellarSage right now. Check your connection and try again.';
-  if (e?.status === 429 && e.code !== 'onboarding_cap') return 'Too many requests. Please wait a minute and try again.';
+  if (LIMITS[e?.code]) return LIMITS[e.code];
+  if (e?.status === 429) return 'Too many requests. Please wait a minute and try again.';
   if (e?.code === 'network_unavailable') return 'The Stellar network isn’t answering right now. Please try again in a moment.';
   if (e?.status >= 500) return 'Something went wrong on our side. Please try again in a moment.';
-  if (e?.code === -1 || /reject|declin|denied|cancel|closed/i.test(text)) return 'You cancelled in your wallet. Nothing happened.';
+  if (!e?.status && /reject|declin|denied|cancel|closed/i.test(text)) return 'You cancelled in your wallet. Nothing happened.';
   return text || 'Something went wrong. Please try again.';
 }
 

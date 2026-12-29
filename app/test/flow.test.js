@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ApiError } from '../src/lib/api.js';
+import { friendly } from '../src/lib/dom.js';
 import { formatStroops, toStroops } from '../src/lib/money.js';
 import { follow } from '../src/lib/question.js';
 import { backoffMs, connectStream, createSseParser } from '../src/lib/stream.js';
@@ -50,6 +51,17 @@ test('follow: a refused first payment ends as not paid, with the reason', async 
   const r = await harness({ pay: [err(400, 'payment_would_fail')], dispatch: [unpaid], p: { fresh: true } }).run;
   assert.equal(r.status, 'not_paid');
   assert.equal(r.error.code, 'payment_would_fail');
+});
+test('follow: a used-up fee budget is reported at once, not retried for minutes', async () => {
+  const h = harness({ pay: [err(429, 'fee_cap')], dispatch: [unpaid], p: { fresh: true } });
+  assert.equal((await h.run).error.code, 'fee_cap');
+  assert.equal(count(h.calls, 'pay'), 1);
+});
+test('messages: limits are explained, wallet refusals are not failures', () => {
+  assert.match(friendly(err(429, 'too_many_unpaid')), /haven’t paid for yet/);
+  assert.match(friendly(err(429, 'rate_limited')), /wait a minute/);
+  assert.match(friendly({ code: -1, message: 'The user closed the modal.' }), /You cancelled/);
+  assert.equal(friendly({ code: -1, message: 'Wrong network' }), 'Wrong network');
 });
 test('follow: a refusal does not hide a payment that did arrive', async () => {
   const h = harness({ pay: [err(400, 'payment_would_fail')], dispatch: [live], status: [resolved], p: { fresh: true } });
