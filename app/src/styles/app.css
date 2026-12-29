@@ -17,7 +17,7 @@
 .panel { background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 1rem; padding: 1.5rem; margin-top: 1.5rem; }
 .panel.plain { background: transparent; border: 0; padding: 0; margin-top: 3rem; }
 @media (min-width: 640px) { .panel { padding: 2rem; } }
-.app-page h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 500; letter-spacing: -.5px; margin: 0; overflow-wrap: anywhere; }
+.app-page h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 500; letter-spacing: -.5px; margin-bottom: 0; overflow-wrap: anywhere; }
 .app-page .panel.plain h2 { font-size: 1.2rem; }
 .app-page h2:focus { outline: none; }
 .panel > * + *, .panel form > * + *, .alt > * + *, .answers form > * + * { margin-top: 1rem; }
@@ -64,7 +64,7 @@ fieldset .label { margin-bottom: .5rem; }
 .kind:has(:focus-visible) { outline: 2px solid #8b8bff; outline-offset: 1px; position: relative; }
 .kind input { width: 1.15rem; height: 1.15rem; accent-color: #f0f0f2; flex: none; }
 .kind input:focus-visible { outline: none; }
-.kind > span { display: flex; flex-wrap: wrap; column-gap: .6rem; align-items: baseline; }
+.kind > span { display: flex; flex-direction: column; }
 .choices:empty { display: none; }
 .choices > * + * { margin-top: .6rem; }
 .choice-row { display: flex; gap: .4rem; align-items: center; }
@@ -102,6 +102,7 @@ fieldset .label { margin-bottom: .5rem; }
 .account-panel > * + *, .test-key > * + * { margin-top: .75rem; }
 .account-panel p { margin-bottom: 0; }
 .account-panel .quiet { width: 100%; }
+@media (max-width: 479px) { .account-panel { position: fixed; left: 1.25rem; right: 1.25rem; top: 4.75rem; width: auto; max-height: calc(100vh - 6rem); overflow-y: auto; } }
 .address { font-size: .85rem; line-height: 1.5; overflow-wrap: anywhere; }
 .copy-row { display: flex; align-items: center; gap: 1rem; margin-top: .5rem !important; }
 .copy-row .quiet { flex: none; }

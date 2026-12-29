@@ -66,6 +66,7 @@ export function friendly(e) {
   const text = e?.message || (typeof e === 'string' ? e : '');
   if (e?.code === 'offline') return 'We can’t reach StellarSage right now. Check your connection and try again.';
   if (e?.status === 429 && e.code !== 'onboarding_cap') return 'Too many requests. Please wait a minute and try again.';
+  if (e?.code === 'network_unavailable') return 'The Stellar network isn’t answering right now. Please try again in a moment.';
   if (e?.status >= 500) return 'Something went wrong on our side. Please try again in a moment.';
   if (e?.code === -1 || /reject|declin|denied|cancel|closed/i.test(text)) return 'You cancelled in your wallet. Nothing happened.';
   return text || 'Something went wrong. Please try again.';

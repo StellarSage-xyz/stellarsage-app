@@ -97,6 +97,7 @@ export function start({ role, onReady, onStart = () => false, onSignedOut = () =
     recover(e) {
       if (e.status === 401) { sessionStore.set(null); screenSignIn('Your session ended. Sign in again to continue.'); return true; }
       if (e.code === 'not_onboarded') { screenSetUp(); return true; }
+      if (e.code === 'trustline_unusable') { screenUnusable(e.message); return true; }
       return walletGone(e);
     },
   };
@@ -122,6 +123,7 @@ export function start({ role, onReady, onStart = () => false, onSignedOut = () =
     if (!wallet.current()) return screenConnect();
     if (!session()) return screenSignIn();
     await refreshFunds();
+    if (state.funds.frozen) return screenUnusable();
     if (!state.funds.ready) return screenSetUp();
     return onReady(gate);
   }
@@ -131,6 +133,7 @@ export function start({ role, onReady, onStart = () => false, onSignedOut = () =
     show('connect', card(stepper(1),
       h('h2', {}, 'Connect a Stellar wallet'),
       h('p', { class: 'hint' }, role === 'work' ? 'You’re paid to this wallet when your answer matches.' : 'Your wallet pays for the question, and refunds come back to it.'),
+      h('p', { class: 'hint' }, 'Using Freighter? It’s listed under its new name, Varial.'),
       message && notice('err', message),
       primary('Connect wallet', (e) => run(e.currentTarget, 'Opening wallets…', async () => { await wallet.connectExtension(); await advance(); }), { id: 'connect-btn' }),
       h('div', { class: 'alt' },
@@ -167,7 +170,17 @@ export function start({ role, onReady, onStart = () => false, onSignedOut = () =
     show('setup', card(stepper(3),
       h('h2', {}, 'Set up your account for free'),
       h('p', { class: 'hint' }, 'Stellar accounts have to opt in before they can hold USDC. We pay the network’s costs, so you don’t need any XLM. You only sign.'),
-      primary('Set up my account', (e) => run(e.currentTarget, 'Preparing…', async (say) => { await setUp(say); await advance(); }, walletGone), { id: 'setup-btn' })));
+      primary('Set up my account', (e) => run(e.currentTarget, 'Preparing…', async (say) => { await setUp(say); await advance(); }, (err) => err.code !== 'not_onboarded' && gate.recover(err)), { id: 'setup-btn' })));
+  }
+
+  // The account opted in to USDC, but can't receive it: only the person or the issuer can change that.
+  function screenUnusable(reason = 'The USDC issuer has frozen it on this account.') {
+    show('unusable', card(
+      h('h2', {}, 'This account can’t receive USDC'),
+      notice('warn', reason),
+      h('p', { class: 'hint' }, 'Fix it in your wallet and check again, or use another wallet.'),
+      primary('Check again', (e) => run(e.currentTarget, 'Checking…', async () => { state.config = await getConfig(); await advance(); }, gate.recover), { id: 'recheck-btn' }),
+      secondary('Use another wallet', () => { signOut(); onSignOut(); })));
   }
 
   async function setUp(say) {

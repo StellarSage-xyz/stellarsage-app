@@ -130,6 +130,8 @@ export async function startStub({ port = 0, quorumSize = 3, minAnswers = 2, quor
     return q;
   };
 
+  const usable = (address) => { if (account(address)?.unusable) throw fail(403, 'trustline_unusable', account(address).unusable); };
+
   const routes = {
     'GET /health': () => ({ ok: true, onlineWorkers: streams.size, contractId: CONTRACT }),
     'GET /config': () => ({
@@ -173,6 +175,7 @@ export async function startStub({ port = 0, quorumSize = 3, minAnswers = 2, quor
     'POST /auth/logout': (req) => { sessions.delete(bearer(req)); return { ok: true }; },
     'POST /app/answer': (req, { questionId, answer }) => {
       const worker = session(req);
+      usable(worker);
       const q = questions.get(questionId);
       if (!q || q.status !== 'in_progress' || q.closed) throw fail(409, 'question_closed', 'this question is closed');
       if (q.payer === worker) throw fail(403, 'own_question', 'you cannot answer your own question');
@@ -195,6 +198,7 @@ export async function startStub({ port = 0, quorumSize = 3, minAnswers = 2, quor
       return { questions: [...questions.values()].filter((q) => q.payer === address).reverse().slice(0, 50).map((q) => ({ ...view(q), createdAt: q.createdAt })) };
     },
     'POST /sponsor/onboard/build': (_req, { address }) => {
+      usable(address);
       if (account(address)?.trustline) throw fail(409, 'already_onboarded');
       const b = new TransactionBuilder(new Account(platform.publicKey(), '1'), { fee: '10000', networkPassphrase: PASSPHRASE })
         .addOperation(Operation.beginSponsoringFutureReserves({ sponsoredId: address }));
@@ -228,6 +232,7 @@ export async function startStub({ port = 0, quorumSize = 3, minAnswers = 2, quor
   function events(req, res) {
     const address = session(req);
     if (!account(address)?.trustline) throw fail(403, 'not_onboarded', 'this account needs an authorized USDC trustline first');
+    usable(address);
     const older = streams.get(address);
     if (older) { send(older, 'replaced', {}); older.end(); }
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
@@ -280,6 +285,8 @@ export async function startStub({ port = 0, quorumSize = 3, minAnswers = 2, quor
   origin = `http://localhost:${server.address().port}`;
   return {
     url: origin,
+    // Makes the account unable to receive USDC, with the reason the API gives; null undoes it.
+    setUnusable: (address, reason) => { accounts.get(address).unusable = reason; },
     // Cuts every open worker stream, as a restarting backend would.
     dropStreams: () => { for (const res of streams.values()) res.destroy(); },
     close: () => { server.closeAllConnections(); return new Promise((resolve) => { server.close(resolve); }); },

@@ -42,7 +42,7 @@ export async function getConfig() {
   return c;
 }
 
-// The account's USDC on Horizon. ready: the account exists and can hold USDC.
+// The account's USDC on Horizon. ready: the account exists and can hold USDC. frozen: it opted in, but the issuer blocked it.
 export async function getFunds(config, address) {
   let res;
   try {
@@ -50,7 +50,8 @@ export async function getFunds(config, address) {
     if (res.status === 404) return { ready: false, balance: '0' };
     if (!res.ok) throw offline();
     const line = (await res.json()).balances?.find((b) => b.asset_code === config.asset.code && b.asset_issuer === config.asset.issuer);
-    return { ready: !!line && line.is_authorized !== false, balance: line?.balance ?? '0' };
+    const frozen = line?.is_authorized === false;
+    return { ready: !!line && !frozen, frozen, balance: line?.balance ?? '0' };
   } catch {
     throw new ApiError('We couldn’t read your balance from the Stellar network. Please try again.', { code: 'horizon' });
   }

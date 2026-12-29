@@ -25,7 +25,7 @@ const SILENCE_MS = 45000; // the server sends a keep-alive every 15s
 export const backoffMs = (attempt, random = Math.random) => Math.round(Math.min(30000, 1000 * 2 ** attempt) * (0.75 + random() * 0.5));
 
 // Stays connected until close(), a "replaced" event, or a refusal (401/403).
-// onState: 'online' | 'reconnecting' | 'replaced' | 'refused' (with {status, code}).
+// onState: 'online' | 'reconnecting' | 'replaced' | 'refused' (with {status, code, message}).
 export function connectStream({ url, token, onEvent, onState, fetchImpl = (...a) => fetch(...a), wait = backoffMs }) {
   const ctl = new AbortController();
   let wake = () => {};
@@ -41,7 +41,7 @@ export function connectStream({ url, token, onEvent, onState, fetchImpl = (...a)
         const res = await fetchImpl(url, { headers: { authorization: `Bearer ${token}`, accept: 'text/event-stream' }, signal: conn.signal, cache: 'no-store' });
         if (res.status === 401 || res.status === 403) {
           const body = await res.json().catch(() => ({}));
-          return stop('refused', { status: res.status, code: body.code });
+          return stop('refused', { status: res.status, code: body.code, message: body.error });
         }
         if (res.ok && res.body) {
           const parse = createSseParser((event, data) => {

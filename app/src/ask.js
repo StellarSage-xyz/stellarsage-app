@@ -59,6 +59,7 @@ function compose(message) {
 
   const form = h('form', {
     novalidate: true,
+    oninput: () => { problem.hidden = true; },
     onsubmit: (e) => {
       e.preventDefault();
       problem.hidden = true;

@@ -55,7 +55,7 @@ function onState(s, info) {
   if (s === 'replaced') return goOffline('You went online in another tab or on another device, so this one went offline.');
   if (s === 'refused') {
     stop();
-    if (!gate.recover({ status: info.status, code: info.code })) offlineScreen('The service didn’t let you go online. Please try again in a moment.');
+    if (!gate.recover(info)) offlineScreen('The service didn’t let you go online. Please try again in a moment.');
     return;
   }
   const was = connected;
@@ -168,7 +168,7 @@ function questionScreen(q) {
         return true;
       }
       if (e.code === 'own_question') { queue = queue.filter((x) => x !== q); outcome = { kind: 'info', text: 'That was your own question, so you can’t answer it.' }; nextQuestion(); return true; }
-      if (e.status === 401 || e.code === 'not_onboarded') { stop(); return gate.recover(e); }
+      if (e.status === 401 || ['not_onboarded', 'trustline_unusable'].includes(e.code)) { stop(); return gate.recover(e); }
       controls.querySelectorAll('button, input').forEach((b) => { b.disabled = false; });
       return false;
     });

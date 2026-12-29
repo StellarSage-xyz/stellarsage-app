@@ -229,6 +229,22 @@ describe('app', { concurrency: LIVE ? 1 : 4 }, () => {
     await until(page, () => /You’re online/.test(document.getElementById('link')?.textContent));
   });
 
+  scenario('work: a trustline that cannot receive USDC shows the reason and a way to check again', stubOnly, async (s) => {
+    const page = await s.page('/work');
+    await enter(page);
+    const address = await page.evaluate(() => JSON.parse(localStorage['stellarsage.wallet']).address);
+    s.stub.setUnusable(address, 'your USDC trustline is full: raise its limit');
+    await click(page, '#online-btn');
+    await at(page, 'unusable');
+    assert.match(await text(page), /trustline is full/);
+    await check(page, 'work-unusable');
+    s.stub.setUnusable(address, null);
+    await click(page, '#recheck-btn');
+    await at(page, 'offline');
+    await click(page, '#online-btn');
+    await until(page, () => /You’re online/.test(document.getElementById('link')?.textContent));
+  });
+
   scenario('wallet: the picker opens, and a remembered wallet that is gone leads back to connect', {}, async (s) => {
     const page = await s.page('/work');
     await click(page, '#connect-btn');
