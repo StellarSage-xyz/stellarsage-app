@@ -236,7 +236,7 @@ describe('app', { concurrency: LIVE ? 1 : 4 }, () => {
     s.stub.setUnusable(address, 'your USDC trustline is full: raise its limit');
     await click(page, '#online-btn');
     await at(page, 'unusable');
-    assert.match(await text(page), /trustline is full/);
+    assert.match(await text(page), /Your USDC trustline is full/);
     await check(page, 'work-unusable');
     s.stub.setUnusable(address, null);
     await click(page, '#recheck-btn');

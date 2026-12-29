@@ -86,7 +86,7 @@ test('payment: refuses a different contract, id, amount, payer, function, author
     submitTx({}, { auth: [expectedAuth(p), expectedAuth(p)] }),
     submitTx({}, { auth: [expectedAuth({ ...p, amountStroops: '99999999' })] }),
     submitTx({}, { auth: [expectedAuth({ ...p, sacId: contractId })] }),
-    submitTx({}, { fee: '3000000' }),
+    submitTx({}, { fee: '300000000' }),
     build([Operation.payment({ destination: other.publicKey(), asset: usdc, amount: '0.25' })], { source: address }),
   ];
   bad.forEach((b, i) => assert.throws(() => checkSubmit(b, p), unsafe, `case ${i}`));

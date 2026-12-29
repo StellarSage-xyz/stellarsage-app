@@ -177,7 +177,7 @@ export function start({ role, onReady, onStart = () => false, onSignedOut = () =
   function screenUnusable(reason = 'The USDC issuer has frozen it on this account.') {
     show('unusable', card(
       h('h2', {}, 'This account can’t receive USDC'),
-      notice('warn', reason),
+      notice('warn', reason.charAt(0).toUpperCase() + reason.slice(1)),
       h('p', { class: 'hint' }, 'Fix it in your wallet and check again, or use another wallet.'),
       primary('Check again', (e) => run(e.currentTarget, 'Checking…', async () => { state.config = await getConfig(); await advance(); }, gate.recover), { id: 'recheck-btn' }),
       secondary('Use another wallet', () => { signOut(); onSignOut(); })));
