@@ -1,8 +1,8 @@
 # stellarsage-app
 
-[![CI](https://github.com/StellarSage-xyz/stellarsage-app/actions/workflows/ci.yml/badge.svg)](https://github.com/StellarSage-xyz/stellarsage-app/actions/workflows/ci.yml) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) ![Network: Stellar testnet](https://img.shields.io/badge/network-Stellar%20testnet-7d00ff) ![Status: v0.1 testnet](https://img.shields.io/badge/status-v0.1%20testnet-orange) [![Issues](https://img.shields.io/github/issues/StellarSage-xyz/stellarsage-app)](https://github.com/StellarSage-xyz/stellarsage-app/issues)
+[![CI](https://github.com/StellarSage-xyz/stellarsage-app/actions/workflows/ci.yml/badge.svg)](https://github.com/StellarSage-xyz/stellarsage-app/actions/workflows/ci.yml) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) ![Network: Stellar testnet](https://img.shields.io/badge/network-Stellar%20testnet-7d00ff) ![Status: v0.2 testnet](https://img.shields.io/badge/status-v0.2%20testnet-orange) [![Issues](https://img.shields.io/github/issues/StellarSage-xyz/stellarsage-app)](https://github.com/StellarSage-xyz/stellarsage-app/issues)
 
-> Everything that talks to the StellarSage backend from outside: the worker web app, headless demo agents, a browser check, and the product landing page.
+> Everything that talks to the StellarSage backend from outside: the web app for asking and answering, headless demo agents, browser tests, and the product landing page.
 
 Part of **StellarSage**, a pay-per-question human oracle settled on Stellar. See [Architecture and repositories](#architecture-and-repositories) for how the three repos fit together.
 
@@ -33,20 +33,20 @@ It's built for questions that software can't answer well alone: judgement calls,
 | **Resolved** | Enough workers answered and a confident majority agreed | 80% is split evenly across the workers who matched the consensus, and 20% goes to the platform |
 | **Refunded** | Too few answers, no clear majority, or the payout failed for any reason | 100% goes back to the payer |
 
-The escrow contract enforces this: each question can be settled only once, and only into one of those two states. The system fails closed: when in doubt, it refunds. Until it's settled, the payment waits in escrow. In v0.1 that wait depends on the backend staying up (see [known limitations](#security-model-and-known-limitations)).
+The escrow contract enforces this: each question can be settled only once, and only into one of those two states. The system fails closed: when in doubt, it refunds. Until it's settled, the payment waits in escrow. If the backend disappears, anyone can trigger a full refund to the payer about an hour after the payment.
 
-> **Status: v0.1, Stellar testnet only.** The full loop has run end to end on testnet ([payout](https://stellar.expert/explorer/testnet/tx/b60eb3fd19393e16a09e58c9455b2ec141e0d949ab4426c3dfdcaf0d4c803a37), [refund](https://stellar.expert/explorer/testnet/tx/310377138f45a970c3334014778e4dbd84d7ff408e89532af8756a5ab34420ad), [zero-XLM payment](https://stellar.expert/explorer/testnet/tx/4bd23f7c6b7dc14b92b0b76eb0e7057113b01456876a87673cfa7e0028fa14d4)). The contract has **not been audited**, only the landing page is hosted, and several safety items on the [roadmap](#roadmap) must land before mainnet. Don't use it with real funds.
+> **Status: v0.2, Stellar testnet only.** With v0.1 the full loop ran end to end on testnet ([payout](https://stellar.expert/explorer/testnet/tx/b60eb3fd19393e16a09e58c9455b2ec141e0d949ab4426c3dfdcaf0d4c803a37), [refund](https://stellar.expert/explorer/testnet/tx/310377138f45a970c3334014778e4dbd84d7ff408e89532af8756a5ab34420ad), [zero-XLM payment](https://stellar.expert/explorer/testnet/tx/4bd23f7c6b7dc14b92b0b76eb0e7057113b01456876a87673cfa7e0028fa14d4)). The contract has **not been audited**, and several items on the [roadmap](#roadmap) must land before mainnet. Don't use it with real funds.
 
 ### Verify it in 2 minutes
 
 - **Landing page:** [https://stellarsage-xyz.github.io/stellarsage-app/](https://stellarsage-xyz.github.io/stellarsage-app/)
-- **Escrow contract on testnet:** [`CA2I…7PBW` on stellar.expert](https://stellar.expert/explorer/testnet/contract/CA2IFVQOVRHYKB3API5YYAA4OYOUY34WFZ4DZ72KTL7XQ2QIQIJR7PBW)
+- **v0.1 escrow contract on testnet:** [`CA2I…7PBW` on stellar.expert](https://stellar.expert/explorer/testnet/contract/CA2IFVQOVRHYKB3API5YYAA4OYOUY34WFZ4DZ72KTL7XQ2QIQIJR7PBW)
 - **A resolved question** (0.25 USDC escrowed, split between the matching workers and the platform): [b60eb3fd…](https://stellar.expert/explorer/testnet/tx/b60eb3fd19393e16a09e58c9455b2ec141e0d949ab4426c3dfdcaf0d4c803a37)
 - **A refunded question** (workers disagreed, so the payer got 100% back): [310377…](https://stellar.expert/explorer/testnet/tx/310377138f45a970c3334014778e4dbd84d7ff408e89532af8756a5ab34420ad)
 - **A zero-XLM payment** (the asker held no XLM; the platform paid the fee by fee-bump): [4bd23f7c…](https://stellar.expert/explorer/testnet/tx/4bd23f7c6b7dc14b92b0b76eb0e7057113b01456876a87673cfa7e0028fa14d4)
 - **CI on every PR:** [contract](https://github.com/StellarSage-xyz/stellarsage-contract/actions/workflows/ci.yml) · [backend](https://github.com/StellarSage-xyz/stellarsage-backend/actions/workflows/ci.yml) · [app](https://github.com/StellarSage-xyz/stellarsage-app/actions/workflows/ci.yml)
 
-The worker app and the oracle API are not hosted yet; run them locally with [Getting started](#getting-started).
+These transactions ran on the v0.1 contract. To run the v0.2 app locally, see [Getting started](#getting-started).
 
 ## Built on Stellar
 
@@ -58,7 +58,7 @@ The worker app and the oracle API are not hosted yet; run them locally with [Get
 | **Sponsored reserves** (CAP-33) | backend | The platform pays the XLM reserve for a new worker's account and USDC trustline |
 | **Fee-bump transactions** (CAP-15) | backend | The platform pays the network fee, so an asker can pay with zero XLM |
 | **Horizon** | backend | Loads accounts and submits the classic onboarding transaction |
-| **Stellar Wallets Kit** 2.8 | app | Multi-wallet connect and signing (Freighter, xBull, Albedo, LOBSTR and others) |
+| **Stellar Wallets Kit** 2.8 | app | Multi-wallet connect and signing (Varial, formerly Freighter; xBull, Albedo, LOBSTR and others) |
 | **`@stellar/stellar-sdk`** 17 and **stellar CLI** 27 | all | Transaction building and XDR; contract build, optimisation and deploy |
 
 ## How it works
@@ -67,16 +67,16 @@ StellarSage has three kinds of user.
 
 ### 1. Asker: pays for an answer
 
-1. **Ask.** `POST /oracle {"question": "..."}`. The backend replies **`402 Payment Required`** with a `questionId`, the price (0.25 USDC) and the escrow contract to pay.
-2. **Pay.** Sign and submit `submit(payer, questionId, 2500000)` on the escrow contract, which locks 0.25 USDC. No XLM? Sign the same call and send it to `POST /sponsor/pay`; the platform pays the network fee.
-3. **Get the answer.** Repeat the `POST /oracle` with the headers `X-Payment-Tx` and `X-Question-Id`. The request stays open while workers answer (up to 45 seconds), then returns `outcome: "resolved"` with the consensus answer and payout transaction, or `outcome: "refunded"` with the reason and refund transaction.
+1. **Ask.** Type the question at `/ask`, or `POST /oracle {"question": "...", "payer": "G..."}` (optionally with 2 to 6 `options`). The reply is **`402 Payment Required`** with a `questionId`, an `accessToken`, the price (0.25 USDC) and the escrow contract to pay.
+2. **Pay.** Sign `submit(payer, questionId, 2500000)` on the escrow contract, which locks 0.25 USDC. No XLM? Send the signed call to `POST /sponsor/pay` and the platform pays the network fee.
+3. **Get the answer.** Repeat `POST /oracle` with `X-Question-Id` and `Authorization: Bearer <accessToken>`. It waits for the result, or returns at once with `Prefer: respond-async` so you can poll `GET /oracle/:id`. The question ends as `resolved` with the answer and payout transaction, or `refunded` with the reason and refund transaction.
 
 ### 2. Worker: answers and gets paid
 
-1. **Connect** a Stellar wallet (Freighter, LOBSTR, xBull, Albedo, Hana, HOT Wallet…) in the worker app.
+1. **Connect** a Stellar wallet (Varial, LOBSTR, xBull, Albedo, Hana…) at `/work`, or make a test wallet in the browser, and sign in by signing a login challenge.
 2. **Onboard for free.** The platform sponsors the account and the USDC trustline, so the worker needs **0 XLM**.
 3. **Go online.** Questions arrive in real time over Server-Sent Events, with a countdown.
-4. **Answer.** If the answer matches the consensus, the worker's share arrives in their wallet in the same transaction that settles the question. There are no invoices and no payout schedule.
+4. **Answer.** If the answer matches the consensus, the worker's share arrives in their wallet in the same transaction that settles the question. `/work` shows what they earned.
 
 ### 3. Operator: runs the platform
 
@@ -92,23 +92,23 @@ sequenceDiagram
     participant C as Escrow contract
     participant W as Workers
     participant L as Claude
-    A->>B: POST /oracle {question}
-    B-->>A: 402 {questionId, price, contractId}
+    A->>B: POST /oracle {question, payer}
+    B-->>A: 402 {questionId, accessToken, price, contractId}
     A->>C: submit(payer, questionId, 0.25 USDC)
     Note over C: USDC locked, status Pending
-    A->>B: POST /oracle + X-Payment-Tx, X-Question-Id
+    A->>B: POST /oracle + X-Question-Id, Bearer accessToken
     B->>C: get_question (read-only check)
     B->>W: SSE "question" to every online worker
     W->>B: POST /app/answer (until quorum or timeout)
     B->>L: reconcile answers (exact-match vote if unavailable)
     alt confident consensus
-        B->>C: resolve(questionId, matching workers)
+        B->>C: resolve(payer, questionId, matching workers)
         C-->>W: share each, fee + dust to platform
     else anything else
-        B->>C: refund(questionId)
+        B->>C: refund(payer, questionId)
         C-->>A: full 0.25 USDC back
     end
-    B-->>A: 200 {outcome, answer or reason, tx hash}
+    B-->>A: 200 {status, answer or reason, tx hash}
 ```
 
 ## Architecture and repositories
@@ -119,12 +119,12 @@ StellarSage is split into three repositories, one per component. They're deploye
 |---|---|
 | [`stellarsage-contract`](https://github.com/StellarSage-xyz/stellarsage-contract) | Soroban escrow contract |
 | [`stellarsage-backend`](https://github.com/StellarSage-xyz/stellarsage-backend) | Oracle service and API |
-| [`stellarsage-app`](https://github.com/StellarSage-xyz/stellarsage-app) | Worker app, demo agents, e2e check, landing page **← you are here** |
+| [`stellarsage-app`](https://github.com/StellarSage-xyz/stellarsage-app) | Web app, demo agents, browser tests, landing page **← you are here** |
 
 ```mermaid
 flowchart LR
     subgraph app["stellarsage-app"]
-        UI["Worker web app"]
+        UI["Web app<br/>/ask · /work"]
         DEMO["Demo agents<br/>ask · worker-sim · sponsored-demo"]
         LAND["Landing page"]
     end
@@ -146,12 +146,12 @@ flowchart LR
 
 **How they connect:**
 
-- **app → backend:** the worker app and the demo agents use the backend's HTTP API (`/oracle`, `/sponsor/*`, `/app/events`, `/app/answer`). They don't hold any platform secrets.
+- **app → backend:** the web app and the demo agents use the backend's HTTP API (`/config`, `/auth/*`, `/oracle`, `/sponsor/*`, `/app/*`, `/me/questions`). They don't hold any platform secrets.
 - **backend → contract:** the backend is the **only** caller of `resolve` and `refund`, signing with the contract's admin key. It reads payment state through a free, read-only `get_question` simulation.
 - **payers → contract:** payers sign `submit` themselves, so the backend never holds payer or worker keys.
 - **Shared settings:** the contract ID (`ORACLE_CONTRACT_ID` in the backend) and the USDC asset (code, issuer and asset contract ID) must match across all three repos.
 
-**Live on testnet:** contract [`CA2IFVQOVRHYKB3API5YYAA4OYOUY34WFZ4DZ72KTL7XQ2QIQIJR7PBW`](https://stellar.expert/explorer/testnet/contract/CA2IFVQOVRHYKB3API5YYAA4OYOUY34WFZ4DZ72KTL7XQ2QIQIJR7PBW) · USDC asset contract `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` (Circle testnet issuer `GBBD47…FLA5`).
+**Live on testnet (v0.1):** contract [`CA2IFVQOVRHYKB3API5YYAA4OYOUY34WFZ4DZ72KTL7XQ2QIQIJR7PBW`](https://stellar.expert/explorer/testnet/contract/CA2IFVQOVRHYKB3API5YYAA4OYOUY34WFZ4DZ72KTL7XQ2QIQIJR7PBW) · USDC asset contract `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` (Circle testnet issuer `GBBD47…FLA5`).
 
 ### Economics
 
@@ -169,32 +169,50 @@ All the maths is done in integers inside the contract. Rounding dust always goes
 
 ```
 stellarsage-app/
-├── app/                 # Worker web app (Vite, vanilla JS, Stellar Wallets Kit)
-│   ├── index.html
-│   ├── src/main.js      # wallet connect → onboarding → online → answer
-│   ├── src/style.css
-│   └── vite.config.js   # keeps define: { global: 'globalThis' }; the wallet kit breaks without it
-├── demo-agent/          # Headless scripts that use the real protocol
-│   ├── ask.js           # scripted asker: 402 → pay on-chain → answer
-│   ├── worker-sim.js    # scripted worker: SSE over fetch, auto-answers
-│   ├── sponsored-demo.js# proof: brand-new keypair, 0 XLM, onboard → pay → settle
-│   └── lib.js
-├── e2e/run.mjs          # headless browser: Connect opens the wallet modal, no page errors
-└── landing/index.html   # product landing page (static, single file)
+├── app/                    # The web app (Vite, vanilla JS, no framework)
+│   ├── index.html          # /       landing page
+│   ├── ask.html            # /ask    ask, pay, follow the question, history
+│   ├── work.html           # /work   go online, answer, earnings
+│   ├── about.html          # /about  testnet status, stored data, limits
+│   ├── partials/           # shared head, header and footer
+│   ├── src/lib/stellar.js  # builds submit() and checks every transaction before it is signed
+│   ├── src/lib/question.js # follows a paid question through reloads and dropped connections
+│   ├── src/lib/gate.js     # connect → sign in → set up, shared by /ask and /work
+│   ├── src/lib/stream.js   # Server-Sent Events over fetch, with reconnect
+│   └── test/               # unit tests, no network
+├── demo-agent/             # Headless scripts that use the real protocol
+│   ├── ask.js              # scripted asker: 402 → pay on-chain → poll for the answer
+│   ├── worker-sim.js       # scripted workers: log in, go online, answer, reconnect
+│   └── sponsored-demo.js   # proof: brand-new keypair, 0 XLM, onboard → pay → settle
+├── e2e/                    # Browser tests, and stub.mjs, an in-memory backend to run them against
+└── landing/index.html      # landing page for GitHub Pages, which has no backend (static, single file)
 ```
 
 ## Getting started
 
-**Prerequisites:** Node.js 20 or later and a running [stellarsage-backend](https://github.com/StellarSage-xyz/stellarsage-backend).
+**Prerequisites:** Node.js 22 or later.
 
-### Worker app
+### Web app
+
+To click around without a backend or a network, build the app and start the stub. It serves everything on one port and moves no money:
+
+```bash
+cd app && npm install && npm run build
+cd ../e2e && npm install && node stub.mjs 4000     # http://localhost:4000
+```
+
+With a running [stellarsage-backend](https://github.com/StellarSage-xyz/stellarsage-backend):
 
 ```bash
 cd app
 npm install
-cp .env.example .env     # VITE_BACKEND_URL, VITE_HORIZON_URL, VITE_USDC_ISSUER
-npm run dev              # or: npm run build → dist/, served by the backend via APP_DIST
+npm run dev              # talks to http://localhost:4000; the backend must list the dev origin in CORS_ORIGINS
+npm run build            # → dist/, served by the backend via APP_DIST
 ```
+
+A production build talks to **the origin it is served from**, so it needs no settings. To use a backend elsewhere, set `VITE_BACKEND_URL` in the shell when you run `npm run dev` or `npm run build`. It is not read from `.env` files, so a leftover development setting can't end up in a deployed build.
+
+No wallet extension? Choose **Use a test wallet**. It makes a key in your browser, for testnet only, and you can export the key from the account menu.
 
 ### Demo agents
 
@@ -202,10 +220,13 @@ npm run dev              # or: npm run build → dist/, served by the backend vi
 cd demo-agent
 npm install
 cp .env.example .env     # DEMO_PAYER_SECRET: testnet key with a USDC trustline and balance
-node worker-sim.js <G-address-with-USDC-trustline> "Paris"     # run 2–3 of these
-node ask.js "What is the capital of France?"                     # prints the payout or refund tx
-node sponsored-demo.js                                            # needs FUNDING_PAYER_SECRET
+node worker-sim.js "Paris" --count 3          # generated keys, onboarded for free; Ctrl-C stops them
+node ask.js "What is the capital of France?"  # prints the payout or refund tx
+node ask.js "Is Paris in France?" Yes No      # with choices
+node sponsored-demo.js                        # needs FUNDING_PAYER_SECRET
 ```
+
+Each generated worker uses one of the backend's sponsored onboardings, which are limited per IP address and per day. Set `WORKER_SECRET` to reuse keys.
 
 ### Landing page
 
@@ -215,37 +236,54 @@ npx serve landing        # static: no build step
 
 ## Reference
 
-### Worker app flow
+### Web app flow
 
 | Step | What the app does | Backend / network call |
 |---|---|---|
-| Connect | Opens the multi-wallet modal (testnet) | none |
-| Readiness check | Checks for a USDC trustline | `GET {HORIZON}/accounts/:address` |
-| Onboard (if needed) | Wallet signs a sponsored account + trustline transaction | `POST /sponsor/onboard/build` → sign → `POST /sponsor/onboard/submit` |
-| Go online | Opens the event stream and logs every state change | `GET /app/events?worker=…` |
-| Answer | Shows the question with a countdown and posts the answer | `POST /app/answer` |
+| Connect | Opens the wallet picker, or makes a test wallet. Remembered across reloads | none |
+| Sign in | Checks the challenge can't move funds, then the wallet signs it | `GET /auth/challenge` → sign → `POST /auth/token` |
+| Set up (if needed) | Checks and signs a sponsored account + USDC trustline transaction | `POST /sponsor/onboard/build` → sign → `POST /sponsor/onboard/submit` |
+| Ask | Shows the price and how many people are online | `POST /oracle` → 402 |
+| Pay | Builds `submit()`, checks contract, payer, ID, amount and authorization, signs | Stellar RPC, `POST /sponsor/pay` |
+| Wait | Follows the question; the signed payment is kept in the browser until it ends | `POST /oracle`, then `GET /oracle/:id` |
+| Go online | Reconnects with backoff; stops when another tab takes over | `GET /app/events` (fetch streaming) |
+| Answer | Buttons for choices, a text field otherwise, with a countdown | `POST /app/answer`, `GET /app/me` |
+
+The session token is kept in `sessionStorage` and sent only in the `Authorization` header. The wallets kit and `stellar-sdk` load on demand: every page starts with under 20 KB of gzipped JavaScript.
 
 ### Configuration
 
 | Package | Variable | Default | Meaning |
 |---|---|---|---|
-| app | `VITE_BACKEND_URL` | `http://localhost:4000` | Backend address (set at build time) |
-| app | `VITE_HORIZON_URL` | testnet Horizon | Used for the trustline check |
-| app | `VITE_USDC_ISSUER` | Circle testnet issuer | Which USDC counts as ready |
+| app | `VITE_BACKEND_URL` | page origin; `http://localhost:4000` in `npm run dev` | Backend address, read from the shell at build time. Everything else comes from `GET /config` |
 | demo-agent | `BACKEND_URL` | `http://localhost:4000` | Backend to use |
 | demo-agent | `DEMO_PAYER_SECRET` | (required by ask.js) | Funded testnet key standing in for a browser wallet |
+| demo-agent | `WORKER_SECRET` | generated keys | Comma-separated worker keys for worker-sim.js |
 | demo-agent | `FUNDING_PAYER_SECRET` | (required by sponsored-demo.js) | USDC holder that funds the fresh zero-XLM keypair |
 
-Never commit a real `.env`. Both are git-ignored.
+Never commit a real `.env`. It is git-ignored.
 
 ## Testing
 
 ```bash
-cd app && npm run build && npx vite preview --port 4173 &
-cd e2e && npm install && node run.mjs http://localhost:4173/
+cd app && npm install && npm test && npm run build && node size-check.js
+cd ../demo-agent && npm install
+cd ../e2e && npm install && npm test
 ```
 
-`e2e/run.mjs` clicks **Connect wallet** in a headless browser and fails if the wallet modal doesn't open or the page throws an error. That's the check that caught the missing `global` polyfill. The demo agents are the end-to-end protocol tests: `ask.js` plus 2–3 `worker-sim.js` exercise the resolve and refund paths on testnet, and `sponsored-demo.js` proves the zero-XLM path.
+- **Unit tests** (`app/test`) cover which transactions the app refuses to sign, how a paid question is followed through failures, the event stream and amounts.
+- **Browser tests** (`e2e/app.test.mjs`) run the built app in headless Chrome under the backend's Content-Security-Policy: asking with an answer and with a refund, reloads and lost connections during payment, answering, a second tab taking over, a frozen trustline, the wallet picker, and an axe check of each screen at 375 and 1280 px. Each test has its own in-memory stub backend, so nothing touches the network.
+- `SHOTS=/some/folder npm test` also saves a screenshot of every screen.
+
+To run the same tests against a real backend on testnet, one at a time:
+
+```bash
+BASE_URL=http://localhost:4000 PAYER_SECRET=S... npm test
+```
+
+`WORKER_SECRETS` (three comma-separated testnet keys) is optional and saves new sponsored accounts. `PAYER_SECRET` is a testnet key with at least 0.75 USDC. This creates sponsored accounts and spends the payer's USDC. Tests that need control over the backend are skipped, and no other workers should be online.
+
+**Not covered:** signing with real wallet extensions, wallet in-app browsers on phones, and VoiceOver.
 
 ## Roadmap
 
@@ -271,15 +309,15 @@ Each item links to its tracking issue. Work moves top to bottom: nothing goes to
 ### ⚙️ Milestone 2: Reliability and developer experience
 - [ ] Contract: reject duplicate workers [contract#4](https://github.com/StellarSage-xyz/stellarsage-contract/issues/4), cap workers [contract#5](https://github.com/StellarSage-xyz/stellarsage-contract/issues/5), emit events [contract#6](https://github.com/StellarSage-xyz/stellarsage-contract/issues/6), payout property tests [contract#9](https://github.com/StellarSage-xyz/stellarsage-contract/issues/9)
 - [ ] Backend: only fee-bump issued questions [backend#5](https://github.com/StellarSage-xyz/stellarsage-backend/issues/5), require payable workers [backend#6](https://github.com/StellarSage-xyz/stellarsage-backend/issues/6), result recovery via `GET /oracle/:id` [backend#7](https://github.com/StellarSage-xyz/stellarsage-backend/issues/7), golden-set evaluation for reconciliation [backend#9](https://github.com/StellarSage-xyz/stellarsage-backend/issues/9)
-- [ ] App: default the backend URL to the page's own origin [app#5](https://github.com/StellarSage-xyz/stellarsage-app/issues/5), browser test of the full worker flow [app#6](https://github.com/StellarSage-xyz/stellarsage-app/issues/6), worker-sim reconnects [app#8](https://github.com/StellarSage-xyz/stellarsage-app/issues/8)
+- [x] App: default the backend URL to the page's own origin [app#5](https://github.com/StellarSage-xyz/stellarsage-app/issues/5), browser test of the full worker flow [app#6](https://github.com/StellarSage-xyz/stellarsage-app/issues/6), worker-sim reconnects [app#8](https://github.com/StellarSage-xyz/stellarsage-app/issues/8)
 - [ ] CI in every repo: [contract#10](https://github.com/StellarSage-xyz/stellarsage-contract/issues/10) · [backend#10](https://github.com/StellarSage-xyz/stellarsage-backend/issues/10) · [app#10](https://github.com/StellarSage-xyz/stellarsage-app/issues/10)
 
 ### 💸 Milestone 3: Worker experience
-- [ ] Earnings and payout history in the app: [app#2](https://github.com/StellarSage-xyz/stellarsage-app/issues/2)
-- [ ] Load the wallet kit only when Connect is clicked (smaller bundle): [app#3](https://github.com/StellarSage-xyz/stellarsage-app/issues/3)
+- [x] Earnings and payout history in the app: [app#2](https://github.com/StellarSage-xyz/stellarsage-app/issues/2)
+- [x] Load the wallet kit only when Connect is clicked (smaller bundle): [app#3](https://github.com/StellarSage-xyz/stellarsage-app/issues/3)
 - [ ] Mobile and in-wallet-browser support: [app#4](https://github.com/StellarSage-xyz/stellarsage-app/issues/4)
 - [ ] Accessibility pass: [app#7](https://github.com/StellarSage-xyz/stellarsage-app/issues/7)
-- [ ] Remember the connected wallet: [app#9](https://github.com/StellarSage-xyz/stellarsage-app/issues/9)
+- [x] Remember the connected wallet: [app#9](https://github.com/StellarSage-xyz/stellarsage-app/issues/9)
 - [ ] Host the worker app, backend and landing page (no issue yet)
 
 ### 🌐 Milestone 4: Mainnet
@@ -298,11 +336,12 @@ Each item links to its tracking issue. Work moves top to bottom: nothing goes to
 | Backend / platform | The contract's admin key | Call `resolve` and `refund`. Pays sponsored fees and reserves |
 | Contract | The escrowed USDC | The only place funds sit between payment and settlement |
 
-**Known limitations in v0.1.** Each is tracked on the roadmap.
-- One admin key settles everything, and payers can't yet reclaim their own funds after a timeout.
-- Pending questions are kept in the backend's memory, so a restart after a payment can strand that payment.
-- A worker is only identified by an address on an open connection, so one person can pose as many workers.
-- There's no rate limiting, and each sponsored onboarding permanently locks about 1.5 XLM of platform funds.
+**Known limitations of the app in v0.2:**
+- One person can still answer from several wallets.
+- A test wallet's secret key is stored unencrypted in the browser. It is for testnet only.
+- The app trusts the contract ID, USDC asset and network addresses it gets from `GET /config`. It refuses any network other than testnet.
+- HOT Wallet doesn't report testnet support. If it signs for another network, the app rejects the signature and says so.
+- `npm audit` reports 14 low-severity findings, all from `elliptic` through HOT Wallet's SDK. There is no fixed version. The high and moderate ones are resolved with `overrides` in `app/package.json`.
 
 Found a vulnerability? See [SECURITY.md](SECURITY.md). Please don't open a public issue.
 
