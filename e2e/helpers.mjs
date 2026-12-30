@@ -11,7 +11,7 @@ import { startStub } from './stub.mjs';
 // BASE_URL: test a running backend (real testnet) instead of the stub. Needs PAYER_SECRET, a key holding testnet USDC.
 export const LIVE = (process.env.BASE_URL ?? '').replace(/\/+$/, '');
 const SHOTS = process.env.SHOTS; // folder for screenshots at 375 and 1280 px
-const STEP = LIVE ? 120_000 : 10_000;
+const STEP = LIVE ? 120_000 : 20_000;
 
 // A real backend limits sponsored accounts per hour, so live runs share three workers.
 const pool = LIVE ? [0, 1, 2].map((i) => { const s = process.env.WORKER_SECRETS?.split(',')[i]?.trim(); return s ? Keypair.fromSecret(s) : Keypair.random(); }) : [];
@@ -134,6 +134,17 @@ export async function askQuestion(page, question, { choice } = {}) {
   await click(page, '#pay-btn');
 }
 
+// axe gives a page one second to respond, which a busy machine can miss. Only that error is retried.
+async function scan(page) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await new AxePuppeteer(page).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']).analyze();
+    } catch (e) {
+      if (attempt >= 5 || !/Page\/Frame is not ready/.test(e.message)) throw e;
+    }
+  }
+}
+
 // axe on the current screen, at phone and desktop width, plus a screenshot of both when SHOTS is set.
 export async function check(page, name) {
   await page.bringToFront();
@@ -149,7 +160,7 @@ export async function check(page, name) {
     const small = await page.evaluate(() => [...document.querySelectorAll('#view button, #view .cta')]
       .filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.textContent));
     assert.deepEqual(small, [], `${name}: touch targets under 44px`);
-    const { violations } = await new AxePuppeteer(page).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']).analyze();
+    const { violations } = await scan(page);
     assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`), [], `axe: ${name} at ${width}px`);
   }
 }

@@ -15,7 +15,7 @@ const scenario = (name, options, body, stub) => test(name, options, async () => 
   try { await body(s); failed = false; } catch (e) { await s.report(); throw e; } finally { await s.done().catch((e) => { if (!failed) throw e; console.error(e.message); }); }
 });
 
-describe('app', { concurrency: LIVE ? 1 : 4 }, () => {
+describe('app', { concurrency: LIVE ? 1 : 2 }, () => {
   scenario('ask: resolved, with the answer, the agreement and the payout link', {}, async (s) => {
     const page = await s.page('/ask', { secret: payerSecret() });
     await enter(page, true);
