@@ -2,6 +2,16 @@
   "name": "stellarsage-e2e",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node run.mjs" },
-  "devDependencies": { "puppeteer": "^24.0.0" }
+  "scripts": {
+    "test": "node --test app.test.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/puppeteer": "^4.10.0",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "puppeteer": "^26.3.0"
+  },
+  "overrides": {
+    "axios": "^1.23.0"
+  },
+  "version": "0.2.0"
 }

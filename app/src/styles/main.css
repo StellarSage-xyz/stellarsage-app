@@ -1,0 +1,10 @@
+/* Order matters: landing/index.html applied Tailwind after its own rules, so the build does the same. */
+@import "@fontsource/dm-sans/latin-400.css";
+@import "@fontsource/dm-sans/latin-ext-400.css";
+@import "@fontsource/dm-sans/latin-500.css";
+@import "@fontsource/dm-sans/latin-ext-500.css";
+@import "./landing.css";
+@import "./app.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

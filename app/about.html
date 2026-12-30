@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--#include head.html -->
+<title>Testnet, data and limits · StellarSage</title>
+<meta name="description" content="What testnet means, what StellarSage stores about you, and what can go wrong. In plain language.">
+</head>
+<body class="app-page">
+<!--#include app-header.html -->
+<main class="glow-hero app-main">
+  <div class="app-col prose" id="view">
+    <h1 class="h2">Testnet, data and limits</h1>
+    <p class="lead">What this service is, what it keeps, and what can go wrong.</p>
+
+    <section class="panel">
+      <h2>This runs on testnet</h2>
+      <p>StellarSage runs on Stellar’s public test network. The USDC here comes from a free faucet and <strong>has no real value</strong>. Payments, payouts and refunds happen on the network, but nobody earns or loses real money.</p>
+      <p>Stellar resets its test network from time to time. When that happens, balances, accounts and history on the network are gone.</p>
+      <p>The escrow contract and this service have not been independently audited. Never send real money to an address you use here.</p>
+    </section>
+
+    <section class="panel">
+      <h2>How a question ends</h2>
+      <p>A question costs <span id="price">0.25 testnet USDC</span>. It goes to everyone who is online, and they have <span id="answer-window">45 seconds</span> to answer. At least <span id="min-answers">2</span> answers have to arrive, and enough of them have to match. Then 80% is split between the people who matched and 20% goes to the platform.</p>
+      <p>In every other case you are refunded in full. If few people are online, that is the likely result, and the app says so before you pay.</p>
+      <p>An answer is what several people agreed on. That doesn’t make it true. Don’t rely on it for medical, legal, financial or safety decisions.</p>
+      <p>One person can use several wallets. We can’t rule out that matching answers came from the same person.</p>
+    </section>
+
+    <section class="panel">
+      <h2>What we store</h2>
+      <ul>
+        <li><strong>On our server:</strong> your wallet address, the questions you ask, the answers you give, the results and the times. We use them to run the service and show your history. They are not deleted automatically, and there is no delete button yet.</li>
+        <li><strong>Sign-in:</strong> a scrambled copy of your session token, for up to 24 hours. We never see your wallet’s secret key.</li>
+        <li><strong>On the Stellar network, public and permanent until a reset:</strong> addresses, amounts and question numbers. The text of questions and answers is not written there.</li>
+        <li><strong>In this browser:</strong> which wallet you connected, questions that are still open, and, if you made one, the secret key of your test wallet. Clearing this site’s data removes them, and that deletes the test wallet for good unless you saved its key.</li>
+      </ul>
+      <p>The people who answer see your question. When short answers differ, the question and the answers may be sent to Anthropic’s Claude to work out which ones mean the same. Wallet addresses are not included.</p>
+      <p>Your browser also contacts Stellar’s public servers to read balances and prepare payments, and the wallet picker loads wallet logos from the wallet makers. Those servers can see your IP address.</p>
+      <p><strong>Don’t put personal or secret information in a question or an answer.</strong></p>
+    </section>
+
+    <section class="panel" id="reclaim">
+      <h2>If we disappear</h2>
+      <p>Your payment sits in a contract, not with us. The contract can only pay the people who answered, with the platform’s share, or pay you back. If a payment is still open about an hour after you paid, anyone can trigger the refund, and it always goes to the payer.</p>
+      <p>The app has no button for that yet. With the <a class="link" href="https://developers.stellar.org/docs/tools/cli" target="_blank" rel="noopener noreferrer">Stellar CLI</a> and any funded testnet key, it is one command:</p>
+      <pre class="code" tabindex="0" aria-label="Reclaim command">stellar contract invoke --network testnet \
+  --source YOUR_KEY --id CONTRACT_ADDRESS \
+  -- reclaim --payer YOUR_ADDRESS \
+  --question_id QUESTION_ID</pre>
+    </section>
+
+    <section class="panel" id="contract">
+      <h2>The contract in use</h2>
+      <p class="mono address" id="contract-link">Loading…</p>
+      <p>The code of the contract, the service and this app is <a class="link" href="https://github.com/StellarSage-xyz" target="_blank" rel="noopener noreferrer">open source on GitHub</a>. Found a problem? <a class="link" href="https://github.com/StellarSage-xyz/stellarsage-app/issues" target="_blank" rel="noopener noreferrer">Open an issue</a>, or for a security problem follow the <a class="link" href="https://github.com/StellarSage-xyz/stellarsage-app/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">security policy</a>.</p>
+    </section>
+  </div>
+</main>
+<script type="module" src="/src/about.js"></script>
+</body>
+</html>

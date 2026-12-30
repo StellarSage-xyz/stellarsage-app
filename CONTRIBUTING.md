@@ -21,7 +21,7 @@ CI runs these on every PR, and a PR can't merge while they're red:
 |---|---|
 | contract | `cargo test`, then `stellar contract build` (the optimised wasm must stay under 10 KB) |
 | backend | `npm ci`, `npm test`, `node --check src/*.js`, `npm audit --omit=dev --audit-level=high` |
-| app | `cd app && npm ci && npm run build`; `node --check demo-agent/*.js`; serve with `npx vite preview --port 4173` and run `node e2e/run.mjs http://localhost:4173/` |
+| app | `cd app && npm ci && npm test && npm run build && node size-check.js`; `cd demo-agent && npm ci`; `cd e2e && npm ci && npm test` |
 
 ## Standards
 

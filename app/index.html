@@ -1,56 +1,217 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>StellarSage — Worker</title>
-    <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/src/style.css" />
-  </head>
-  <body>
-    <main>
-      <header>
-        <h1>StellarSage</h1>
-        <p class="sub">Answer questions, get paid in USDC on Stellar testnet.</p>
-      </header>
+<head>
+<!--#include head.html -->
+<title>StellarSage: human answers, paid per question, settled on Stellar</title>
+<meta name="description" content="Ask a question, and people who are online answer it. When enough of them agree, USDC settles on Stellar, or you get every cent back. Testnet only.">
+</head>
+<body>
 
-      <section id="wallet-panel" class="panel" aria-labelledby="wallet-h">
-        <h2 id="wallet-h">Wallet</h2>
-        <p id="wallet-status" class="muted">Not connected.</p>
-        <button id="connect-btn" type="button" class="primary">Connect wallet</button>
-      </section>
+<!-- Nav -->
+<header class="relative z-20">
+  <div class="wrap flex items-center justify-between h-[88px] lg:h-[3.83em]">
+    <a href="/" class="flex items-center gap-[.4em] text-[1.3rem] lg:text-[.95em] tracking-tight" aria-label="StellarSage home">
+      <svg class="w-[.85em] h-[.85em]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.6 6.2 4.8 10.4 11 11-6.2.6-10.4 4.8-11 11-.6-6.2-4.8-10.4-11-11 6.2-.6 10.4-4.8 11-11z" fill="currentColor"/></svg>
+      <span><b class="font-bold">STELLAR</b>SAGE</span>
+    </a>
+    <nav class="hidden lg:flex items-center gap-[1.5em] text-[.8em] absolute left-1/2 -translate-x-1/2" aria-label="Main">
+      <a href="#how" class="hover:opacity-70">How it works</a>
+      <a href="#workers" class="hover:opacity-70">For workers</a>
+      <a href="#developers" class="hover:opacity-70">Developers</a>
+    </nav>
+    <a href="/ask" class="btn btn-sm hidden lg:inline-flex">Ask a question<span class="btn-icon"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></span></a>
+    <button id="menu-btn" class="lg:hidden w-11 h-11 grid place-items-center -mr-1.5" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <svg width="32" height="24" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 5h32M0 12h32M0 19h32"/></svg>
+    </button>
+  </div>
+  <nav id="menu" hidden class="lg:hidden absolute inset-x-0 top-[88px] bg-[#111113] border-y border-white/5 py-8 flex flex-col items-center gap-5 text-[1.4rem] font-medium" aria-label="Mobile">
+    <a href="/ask">Ask a question</a><a href="/work">Start answering</a><a href="#how">How it works</a><a href="#developers">Developers</a>
+  </nav>
+</header>
 
-      <section id="onboard-panel" class="panel" aria-labelledby="onboard-h" hidden>
-        <h2 id="onboard-h">Onboard (sponsored, free, no XLM needed)</h2>
-        <p class="muted">Your account needs a USDC trustline. We sponsor the account and trustline; you only sign.</p>
-        <button id="onboard-btn" type="button" class="primary">Onboard</button>
-        <p id="onboard-result" role="status"></p>
-      </section>
+<main>
+<!-- Hero -->
+<section class="sec glow-hero scanlines !pt-12 !pb-8 lg:!pt-[6em] lg:!pb-[4em] -mt-[88px] lg:-mt-[3.83em]">
+  <div class="wrap text-center relative pt-[88px] lg:pt-[3.83em]">
+    <h1 class="h1 max-w-[12em] lg:max-w-[12.8em] mx-auto">Human answers, paid per question, settled on Stellar.</h1>
+    <p class="lead hero-sub mx-auto mt-5 lg:mt-[1.2em] max-w-[22em] lg:max-w-[28.6em]">Ask in the app or through one HTTP endpoint. People who are online answer, and when enough of them agree, USDC settles on-chain. If they don't agree, you get every cent back.</p>
+    <dl class="grid grid-cols-2 gap-y-8 lg:flex lg:justify-center lg:gap-[2.5em] mt-6 lg:mt-[1.5em] max-w-[18rem] lg:max-w-none mx-auto">
+      <div><dt class="sr-only">Price</dt><dd class="m-0"><div class="stat-num">0.25</div><div class="stat-label">testnet USDC per question</div></dd></div>
+      <div><dt class="sr-only">Worker share</dt><dd class="m-0"><div class="stat-num">80%</div><div class="stat-label">paid to workers</div></dd></div>
+      <div><dt class="sr-only">Quorum</dt><dd class="m-0"><div class="stat-num">3</div><div class="stat-label">answers close a question</div></dd></div>
+      <div><dt class="sr-only">XLM needed</dt><dd class="m-0"><div class="stat-num">0 XLM</div><div class="stat-label">needed to start</div></dd></div>
+    </dl>
+    <div class="mt-7 lg:mt-[2.2em]"><a href="/ask" class="btn">Ask a question<span class="btn-icon"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></span></a></div>
+    <p class="text-[.85em] text-white/60 mt-5 lg:mt-[1.4em] mb-0">Live on Stellar testnet. Testnet USDC is free and has no real value. <a class="underline underline-offset-4 hover:text-white" href="/about">What that means</a></p>
+  </div>
+</section>
 
-      <section id="online-panel" class="panel" aria-labelledby="online-h" hidden>
-        <h2 id="online-h">Availability</h2>
-        <p id="online-status" class="muted">Offline.</p>
-        <button id="online-btn" type="button" class="primary" aria-pressed="false">Go online</button>
-      </section>
+<!-- Works with -->
+<section class="bg-[#0a0a0c] border-y border-white/[.06] py-6 lg:py-[1.5em]" aria-label="Works with">
+  <div class="wrap flex items-center gap-[1.1em]">
+    <div class="eyebrow !text-[.6rem] lg:!text-[.55em] !text-white/60 shrink-0">Built on &amp; works with</div>
+    <div class="marquee flex-1">
+      <div class="marquee-track">
+        <span class="marquee-item">Stellar</span><span class="marquee-item">Soroban</span><span class="marquee-item">USDC</span><span class="marquee-item">Claude</span><span class="marquee-item">Varial</span><span class="marquee-item">LOBSTR</span><span class="marquee-item">xBull</span><span class="marquee-item">Albedo</span><span class="marquee-item">Hana</span><span class="marquee-item">HOT Wallet</span>
+        <span class="marquee-item" aria-hidden="true">Stellar</span><span class="marquee-item" aria-hidden="true">Soroban</span><span class="marquee-item" aria-hidden="true">USDC</span><span class="marquee-item" aria-hidden="true">Claude</span><span class="marquee-item" aria-hidden="true">Varial</span><span class="marquee-item" aria-hidden="true">LOBSTR</span><span class="marquee-item" aria-hidden="true">xBull</span><span class="marquee-item" aria-hidden="true">Albedo</span><span class="marquee-item" aria-hidden="true">Hana</span><span class="marquee-item" aria-hidden="true">HOT Wallet</span>
+      </div>
+    </div>
+  </div>
+</section>
 
-      <section id="question-panel" class="panel" aria-labelledby="question-h" aria-live="polite" hidden>
-        <h2 id="question-h">Question</h2>
-        <p id="question-text" class="question"></p>
-        <div class="bar" aria-hidden="true"><div id="question-bar"></div></div>
-        <p id="question-timer" class="muted"></p>
-        <form id="answer-form">
-          <label for="answer-input">Your answer</label>
-          <input id="answer-input" type="text" autocomplete="off" required />
-          <button id="answer-btn" type="submit" class="primary">Submit</button>
-        </form>
-        <p id="answer-result" role="status"></p>
-      </section>
+<!-- One call -->
+<section id="how" class="sec glow-a !pb-4 lg:!pb-[6em]">
+  <div class="wrap grid lg:grid-cols-2 gap-8 lg:gap-[3em] items-center">
+    <div>
+      <h2 class="h2 max-w-[7em] lg:max-w-none">One API call. One human answer. One settled payment.</h2>
+      <p class="lead mt-5 lg:mt-[1.6em]">Your first <span class="mono text-[.9em]">POST /oracle</span> comes back <b class="font-normal text-[#f0f0f2]">402 Payment Required</b> with exact instructions and an access token. Lock 0.25 USDC in the escrow contract, call again with the token, and the question goes live to online workers. When enough of them agree, they're paid on-chain and you get the answer. If they don't, you're refunded in full.</p>
+      <div class="mt-7 lg:mt-[2.2em]"><a href="https://github.com/StellarSage-xyz/stellarsage-backend#readme" class="btn">Read the API<span class="btn-icon"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></span></a></div>
+    </div>
+    <div class="thumb bg-[#0c0c10] border border-white/[.07] lg:aspect-[603/339] p-5 lg:p-[1.4em] text-[.72rem] lg:text-[.7em] leading-[1.65] mono text-white/70 overflow-hidden" role="img" aria-label="Example: a 402 challenge, then a resolved answer with payout transaction">
+      <div class="flex gap-1.5 mb-3"><i class="w-2.5 h-2.5 rounded-full bg-white/15"></i><i class="w-2.5 h-2.5 rounded-full bg-white/15"></i><i class="w-2.5 h-2.5 rounded-full bg-white/15"></i></div>
+<pre class="m-0 whitespace-pre-wrap"><span class="text-white/60">$</span> curl -X POST /oracle -d '{"question":"Capital of France?","payer":"G…"}'
+<span class="text-[#e3b26b]">402</span> { "amount": "0.25", "questionId": "…", "accessToken": "…", … }
 
-      <section class="panel" aria-labelledby="log-h">
-        <h2 id="log-h">History</h2>
-        <ol id="log" aria-live="polite"></ol>
-      </section>
-    </main>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+<span class="text-white/60">$</span> curl -X POST /oracle -H "Authorization: Bearer …" -H "X-Question-Id: …"
+<span class="text-[#7fd1a0]">200</span> { "status": "resolved", "answer": "Paris",
+      "confidence": 0.67, "matchingWorkers": 2,
+      "payoutTx": "…" }</pre>
+    </div>
+  </div>
+</section>
+
+<!-- Proven -->
+<section class="sec glow-b">
+  <div class="wrap">
+    <div class="text-center max-w-[22rem] lg:max-w-[50em] mx-auto">
+      <h2 class="h2">Proven on testnet.</h2>
+      <p class="lead mt-4 lg:mt-[1.1em]">Every outcome below ran end to end on the public Stellar testnet with our v0.1 contract: on-chain escrow, testnet USDC, on-chain settlement. <a href="https://stellar.expert/explorer/testnet/contract/CA2IFVQOVRHYKB3API5YYAA4OYOUY34WFZ4DZ72KTL7XQ2QIQIJR7PBW" target="_blank" rel="noopener">See the v0.1 contract →</a></p>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-8 lg:gap-[1.5em] mt-9 lg:mt-[3.3em]">
+      <a class="case group" href="https://stellar.expert/explorer/testnet/tx/b60eb3fd19393e16a09e58c9455b2ec141e0d949ab4426c3dfdcaf0d4c803a37" target="_blank" rel="noopener">
+        <div class="thumb case-thumb bg-[radial-gradient(90%_80%_at_30%_20%,#22324a_0%,#121620_70%)] grid place-items-center">
+          <div class="text-center"><div class="text-[2.6rem] lg:text-[2.6em] font-medium tracking-[-2px]">0.10 <span class="text-white/60">×2</span></div><div class="eyebrow mt-2">USDC to matching workers</div></div>
+          <span class="arrow-dot"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.5"><path d="M3 11 11 3M5 3h6v6"/></svg></span>
+        </div>
+        <div class="mt-4 lg:mt-[1.2em]"><div class="text-[1.05em] lg:text-[1.1em] font-medium">Consensus paid</div><div class="text-[.85em] text-white/60 mt-1">"Paris", "paris." and "Lyon" → 2 matched and paid, 1 not.</div></div>
+      </a>
+      <a class="case group" href="https://stellar.expert/explorer/testnet/tx/310377138f45a970c3334014778e4dbd84d7ff408e89532af8756a5ab34420ad" target="_blank" rel="noopener">
+        <div class="thumb case-thumb bg-[radial-gradient(90%_80%_at_70%_20%,#3a2a3a_0%,#161216_70%)] grid place-items-center">
+          <div class="text-center"><div class="text-[2.6rem] lg:text-[2.6em] font-medium tracking-[-2px]">0.25 <span class="text-white/60">back</span></div><div class="eyebrow mt-2">Full refund to the payer</div></div>
+          <span class="arrow-dot"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.5"><path d="M3 11 11 3M5 3h6v6"/></svg></span>
+        </div>
+        <div class="mt-4 lg:mt-[1.2em]"><div class="text-[1.05em] lg:text-[1.1em] font-medium">Disagreement refunded</div><div class="text-[.85em] text-white/60 mt-1">Three different answers, confidence 0.33 → refunded on-chain.</div></div>
+      </a>
+      <a class="case group" href="https://stellar.expert/explorer/testnet/tx/4bd23f7c6b7dc14b92b0b76eb0e7057113b01456876a87673cfa7e0028fa14d4" target="_blank" rel="noopener">
+        <div class="thumb case-thumb bg-[radial-gradient(90%_80%_at_50%_10%,#24402f_0%,#111713_70%)] grid place-items-center">
+          <div class="text-center"><div class="text-[2.6rem] lg:text-[2.6em] font-medium tracking-[-2px]">0.0000000</div><div class="eyebrow mt-2">XLM held, start to finish</div></div>
+          <span class="arrow-dot"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.5"><path d="M3 11 11 3M5 3h6v6"/></svg></span>
+        </div>
+        <div class="mt-4 lg:mt-[1.2em]"><div class="text-[1.05em] lg:text-[1.1em] font-medium">Zero-XLM payer</div><div class="text-[.85em] text-white/60 mt-1">A brand-new wallet onboarded, paid and was settled while holding no XLM.</div></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Three parts -->
+<section id="developers" class="sec bg-[#111113]">
+  <div class="wrap">
+    <div class="text-center max-w-[22rem] lg:max-w-[50em] mx-auto">
+      <h2 class="h2">Three parts, one promise.</h2>
+      <p class="lead mt-4 lg:mt-[.8em]">StellarSage is open source in three repositories. The contract holds the money, the backend decides, and the app is where people ask and answer. Every paid question ends in exactly one payout or one refund.</p>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-10 lg:gap-[2em] mt-10 lg:mt-[3em]">
+      <article class="grid grid-cols-[128px_1fr] lg:block gap-5">
+        <div class="thumb aspect-square bg-[linear-gradient(#e8e8e8,#d4d4d4)] grid place-items-center text-[#111113]">
+          <svg class="w-1/3" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="9" y="20" width="30" height="21" rx="4"/><path d="M16 20v-6a8 8 0 0 1 16 0v6"/><circle cx="24" cy="30" r="2.5" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <h3 class="text-[1.5rem] lg:text-[1.5em] font-medium leading-[.87] mt-0 lg:mt-[1.1em] mb-0">oracle-escrow</h3>
+          <div class="text-[1.1rem] lg:text-[1.125em] text-white/60 mt-2 lg:mt-[.4em]">Soroban contract</div>
+          <p class="mt-4 lg:mt-[1.4em] leading-[1.55] text-[.95rem] lg:text-[1em]">Locks each question's USDC and moves it once: <span class="mono text-[.9em]">Pending → Resolved | Refunded</span>. 20% to the platform, 80% split evenly across matching workers, integer rounding dust to the platform. If the service ever goes quiet, a payer can reclaim an unsettled payment after about an hour.</p>
+          <a href="https://github.com/StellarSage-xyz/stellarsage-contract" class="inline-block mt-4 underline underline-offset-4 text-white/70 hover:text-white">stellarsage-contract →</a>
+        </div>
+      </article>
+      <article class="grid grid-cols-[128px_1fr] lg:block gap-5">
+        <div class="thumb aspect-square bg-[linear-gradient(#e8e8e8,#d4d4d4)] grid place-items-center text-[#111113]">
+          <svg class="w-1/3" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="24" cy="24" r="5"/><circle cx="10" cy="12" r="3.5"/><circle cx="38" cy="12" r="3.5"/><circle cx="24" cy="41" r="3.5"/><path d="m13 14 7 7m15-7-7 7m-4 8v8.5"/></svg>
+        </div>
+        <div>
+          <h3 class="text-[1.5rem] lg:text-[1.5em] font-medium leading-[.87] mt-0 lg:mt-[1.1em] mb-0">Oracle backend</h3>
+          <div class="text-[1.1rem] lg:text-[1.125em] text-white/60 mt-2 lg:mt-[.4em]">Node.js service</div>
+          <p class="mt-4 lg:mt-[1.4em] leading-[1.55] text-[.95rem] lg:text-[1em]">Handles sign-in and the 402 flow, pushes questions to workers over Server-Sent Events, and has Claude reconcile paraphrased answers, with an exact-match vote as a fallback. Then it settles. Any path that isn't a confident consensus ends in a refund.</p>
+          <a href="https://github.com/StellarSage-xyz/stellarsage-backend" class="inline-block mt-4 underline underline-offset-4 text-white/70 hover:text-white">stellarsage-backend →</a>
+        </div>
+      </article>
+      <article class="grid grid-cols-[128px_1fr] lg:block gap-5">
+        <div class="thumb aspect-square bg-[linear-gradient(#e8e8e8,#d4d4d4)] grid place-items-center text-[#111113]">
+          <svg class="w-1/3" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="7" y="9" width="34" height="26" rx="4"/><path d="M17 41h14M24 35v6M14 19h12m-12 6h20"/></svg>
+        </div>
+        <div>
+          <h3 class="text-[1.5rem] lg:text-[1.5em] font-medium leading-[.87] mt-0 lg:mt-[1.1em] mb-0">Web app</h3>
+          <div class="text-[1.1rem] lg:text-[1.125em] text-white/60 mt-2 lg:mt-[.4em]">Ask, answer + demo agents</div>
+          <p class="mt-4 lg:mt-[1.4em] leading-[1.55] text-[.95rem] lg:text-[1em]">Ask a question, or go online and answer against a live countdown. Connect Varial (formerly Freighter), LOBSTR, xBull or another Stellar wallet, or try it with a throwaway test wallet. Headless scripts run the same loop without a browser.</p>
+          <a href="https://github.com/StellarSage-xyz/stellarsage-app" class="inline-block mt-4 underline underline-offset-4 text-white/70 hover:text-white">stellarsage-app →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Fail closed -->
+<section class="sec glow-c !py-24 lg:!py-[6em]">
+  <div class="wrap">
+    <h2 class="h2 text-center max-w-[8em] lg:max-w-none mx-auto">It fails closed. Every time.</h2>
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-[1.5em] mt-10 lg:mt-[3em]">
+      <div class="card"><h3 class="card-title">Refund is the default</h3><p class="card-text">No answers, no majority, low confidence, or a failed payout all lead to an on-chain refund. If even that fails, the payer can reclaim the money from the contract.</p></div>
+      <div class="card"><h3 class="card-title">Exact to the stroop</h3><p class="card-text">Fees and splits use integer maths only. Rounding dust goes to the platform and is never lost. 0.25 USDC across 3 workers is 666,666 stroops each.</p></div>
+      <div class="card"><h3 class="card-title">No XLM required</h3><p class="card-text">The platform sponsors account creation, the USDC trustline and network fees. Payers and workers can use it holding zero XLM.</p></div>
+      <div class="card"><h3 class="card-title">Settles only once</h3><p class="card-text">The contract refuses to resolve or refund twice. A refund can never undo a payout, and no state is ever partially settled.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Workers -->
+<section id="workers" class="sec glow-d !py-24 lg:!py-[6em]">
+  <div class="wrap grid lg:grid-cols-2">
+    <div>
+      <h2 class="h2">Answer questions. Get paid in testnet USDC.</h2>
+      <p class="lead mt-4 lg:mt-[.8em]">Go online from any Stellar wallet and questions arrive in real time. Answer before the timer runs out. If your answer matches the consensus, your share lands in your wallet in the same transaction that settles the question. No invoices, no payout schedule, no XLM needed to start.</p>
+      <dl class="flex gap-[2.5em] mt-6 lg:mt-[1.5em]">
+        <div><dd class="m-0 stat-num">80%</dd><dt class="stat-label">of every question</dt></div>
+        <div><dd class="m-0 stat-num">45s</dd><dt class="stat-label">answer window</dt></div>
+        <div><dd class="m-0 stat-num">0 XLM</dd><dt class="stat-label">to onboard</dt></div>
+      </dl>
+      <div class="mt-7 lg:mt-[1.6em]"><a href="/work" class="btn">Start answering<span class="btn-icon"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></span></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- Steps -->
+<section class="sec glow-e">
+  <div class="wrap">
+    <h2 class="h2 text-center max-w-[8em] lg:max-w-none mx-auto">From question to settlement.</h2>
+    <ol class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-[1.5em] mt-10 lg:mt-[3em] list-none p-0 m-0">
+      <li class="card"><div class="eyebrow">Step 01</div><h3 class="card-title mt-3 lg:mt-[.9em]">Ask</h3><p class="mt-3 lg:mt-[.9em] mb-0 leading-[1.55]">Type your question in the app, or POST it to the API. You see the price before you pay anything.</p></li>
+      <li class="card"><div class="eyebrow">Step 02</div><h3 class="card-title mt-3 lg:mt-[.9em]">Pay</h3><p class="mt-3 lg:mt-[.9em] mb-0 leading-[1.55]">Sign one <span class="mono text-[.9em]">submit()</span> transaction to lock 0.25 USDC in escrow. The platform pays the network fee.</p></li>
+      <li class="card"><div class="eyebrow">Step 03</div><h3 class="card-title mt-3 lg:mt-[.9em]">Answer</h3><p class="mt-3 lg:mt-[.9em] mb-0 leading-[1.55]">The question goes out to every online worker. The first three answers form the quorum, so a fast crowd doesn't wait for the full timer.</p></li>
+      <li class="card"><div class="eyebrow">Step 04</div><h3 class="card-title mt-3 lg:mt-[.9em]">Settle</h3><p class="mt-3 lg:mt-[.9em] mb-0 leading-[1.55]">A confident consensus pays the workers who matched it. Anything else refunds you in full. Either way, you get a link to the transaction.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="sec glow-cta">
+  <div class="wrap text-center max-w-[22rem] lg:max-w-[50em] mx-auto">
+    <h2 class="h2">Ready to ask the crowd?</h2>
+    <p class="lead mt-4 lg:mt-[1.1em] max-w-[34em] mx-auto">Connect a wallet, or create a test wallet in your browser, and send your first question. If enough people are online, you'll have an answer or a refund within a couple of minutes.</p>
+    <p class="text-[.85em] text-white/60 mt-5 lg:mt-[1.6em] mb-0">0.25 testnet USDC per question. Full refund if there's no confident answer.</p>
+    <div class="mt-7 lg:mt-[2.2em]"><a href="/ask" class="btn">Ask your first question<span class="btn-icon"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></span></a></div>
+  </div>
+</section>
+</main>
+
+<!--#include footer.html -->
+<script type="module" src="/src/landing.js"></script>
+</body>
 </html>
