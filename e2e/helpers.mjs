@@ -109,6 +109,14 @@ export async function enter(page, inspect = false) {
   await at(page, 'signin');
   await look('signin');
   await click(page, '#signin-btn');
+  // On a real network a node can fail to answer. Then the app asks to try again, and so do we, twice at most.
+  for (let i = 0; LIVE && i < 2; i += 1) {
+    await until(page, () => document.getElementById('view').dataset.state !== 'signin' || /isn’t answering/.test(document.getElementById('view').innerText));
+    if (await stateOf(page) !== 'signin') break;
+    console.log('login: the network did not answer, trying again');
+    await click(page, '#signin-btn');
+    await until(page, () => !/isn’t answering/.test(document.getElementById('view').innerText));
+  }
   await at(page, 'setup', 'compose', 'funds', 'offline');
   if (await stateOf(page) === 'setup') {
     await look('setup');
