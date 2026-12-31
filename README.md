@@ -35,18 +35,39 @@ It's built for questions that software can't answer well alone: judgement calls,
 
 The escrow contract enforces this: each question can be settled only once, and only into one of those two states. The system fails closed: when in doubt, it refunds. Until it's settled, the payment waits in escrow. If the backend disappears, anyone can trigger a full refund to the payer about an hour after the payment.
 
-> **Status: v0.2, Stellar testnet only.** With v0.1 the full loop ran end to end on testnet ([payout](https://stellar.expert/explorer/testnet/tx/b60eb3fd19393e16a09e58c9455b2ec141e0d949ab4426c3dfdcaf0d4c803a37), [refund](https://stellar.expert/explorer/testnet/tx/310377138f45a970c3334014778e4dbd84d7ff408e89532af8756a5ab34420ad), [zero-XLM payment](https://stellar.expert/explorer/testnet/tx/4bd23f7c6b7dc14b92b0b76eb0e7057113b01456876a87673cfa7e0028fa14d4)). The contract has **not been audited**, and several items on the [roadmap](#roadmap) must land before mainnet. Don't use it with real funds.
+> **Status: v0.2, Stellar testnet only.** The full loop has run on testnet with scripted workers ([payment](https://stellar.expert/explorer/testnet/tx/72ddb2e13305fe1266bcefe0479a3544e5301b707dc16653b58537083cbe2260), [payout](https://stellar.expert/explorer/testnet/tx/d1714bf3935bdbc7de5aba3641dd24c4be71cdc63f67397ad572ebc33de97231), [refund](https://stellar.expert/explorer/testnet/tx/e187b7269ed4b935bbfafbb8e6dfdb0e5d2892f65de6779a8d258bbd9707fbe9)). The contract has **not been audited**, and several items on the [roadmap](#roadmap) must land before mainnet. Don't use it with real funds.
+
+### Run it with one command
+
+```bash
+git clone https://github.com/StellarSage-xyz/stellarsage-app && cd stellarsage-app
+npm run demo             # Node.js 22.13 or later; no keys, wallet or settings needed
+```
+
+It makes throwaway testnet accounts, deploys a fresh copy of the live v0.2 contract, starts the backend and three simulated workers, and then has an agent holding no XLM pay for two questions. One is answered and paid out, one is refunded because nobody agreed, and it prints the explorer link of every step. Then it stays up, so you can ask and answer in the web app yourself.
+
+**What is simulated:** the three workers are scripts, not people, and the money is a test token called USDC that the demo issues itself. Without an `ANTHROPIC_API_KEY`, answers are compared by exact match instead of by Claude. The contract, the payments and the settlements are real testnet transactions.
+
+### Give your AI agent a person to ask
+
+`demo-agent/mcp-server.js` is an [MCP](https://modelcontextprotocol.io) server with two tools. `ask_human` pays 0.25 USDC and returns what people agreed on; `get_answer` picks up a question that took longer than a minute. For Claude Code, after `npm install` in `demo-agent`:
+
+```bash
+claude mcp add stellarsage -e BACKEND_URL=http://localhost:4000 -e AGENT_SECRET=S... -- node /path/to/stellarsage-app/demo-agent/mcp-server.js
+```
+
+`AGENT_SECRET` is a testnet key that holds USDC and needs no XLM; use one made for this and nothing else. The agent can't overspend: the server refuses a price above 0.25 USDC, and stops after `AGENT_MAX_QUESTIONS` paid questions (4 by default) until it is restarted.
 
 ### Verify it in 2 minutes
 
 - **Landing page:** [https://stellarsage-xyz.github.io/stellarsage-app/](https://stellarsage-xyz.github.io/stellarsage-app/)
 - **Escrow contract on testnet (v0.2):** [`CAVC…23IW` on stellar.expert](https://stellar.expert/explorer/testnet/contract/CAVCIOGZD4CXIGLPFDFX33IRYYEMM73OZY4AGV2EB3THJGQCI6X623IW)
-- **A resolved question** (0.25 USDC escrowed, split between the matching workers and the platform): [b60eb3fd…](https://stellar.expert/explorer/testnet/tx/b60eb3fd19393e16a09e58c9455b2ec141e0d949ab4426c3dfdcaf0d4c803a37)
-- **A refunded question** (workers disagreed, so the payer got 100% back): [310377…](https://stellar.expert/explorer/testnet/tx/310377138f45a970c3334014778e4dbd84d7ff408e89532af8756a5ab34420ad)
-- **A zero-XLM payment** (the asker held no XLM; the platform paid the fee by fee-bump): [4bd23f7c…](https://stellar.expert/explorer/testnet/tx/4bd23f7c6b7dc14b92b0b76eb0e7057113b01456876a87673cfa7e0028fa14d4)
+- **A payment by an asker who paid no network fee** (0.25 USDC into escrow, fee-bumped by the platform): [72ddb2e1…](https://stellar.expert/explorer/testnet/tx/72ddb2e13305fe1266bcefe0479a3544e5301b707dc16653b58537083cbe2260)
+- **Its payout** (split between three matching workers and the platform): [d1714bf3…](https://stellar.expert/explorer/testnet/tx/d1714bf3935bdbc7de5aba3641dd24c4be71cdc63f67397ad572ebc33de97231)
+- **A refunded question** (the payer got 100% back): [e187b726…](https://stellar.expert/explorer/testnet/tx/e187b7269ed4b935bbfafbb8e6dfdb0e5d2892f65de6779a8d258bbd9707fbe9)
 - **CI on every PR:** [contract](https://github.com/StellarSage-xyz/stellarsage-contract/actions/workflows/ci.yml) · [backend](https://github.com/StellarSage-xyz/stellarsage-backend/actions/workflows/ci.yml) · [app](https://github.com/StellarSage-xyz/stellarsage-app/actions/workflows/ci.yml)
 
-These transactions ran on the v0.1 contract. To run the v0.2 app locally, see [Getting started](#getting-started).
+These transactions ran on [a second deployment of the same v0.2 code](https://stellar.expert/explorer/testnet/contract/CA7POEUNIMJGJ6FFKTMRYGWLKETAOLEUEYAY7Y2TJC25XCNTWCGH33NO) (wasm hash `65695bb1…0887` on both), with scripted workers and a test token standing in for USDC. To run the app locally, see [Getting started](#getting-started).
 
 ## Built on Stellar
 
@@ -183,7 +204,9 @@ stellarsage-app/
 ├── demo-agent/             # Headless scripts that use the real protocol
 │   ├── ask.js              # scripted asker: 402 → pay on-chain → poll for the answer
 │   ├── worker-sim.js       # scripted workers: log in, go online, answer, reconnect
-│   └── sponsored-demo.js   # proof: brand-new keypair, 0 XLM, onboard → pay → settle
+│   ├── sponsored-demo.js   # proof: brand-new keypair, 0 XLM, onboard → pay → settle
+│   └── mcp-server.js       # ask_human: lets an AI agent pay for an answer, with a spending limit
+├── demo/                   # `npm run demo`: the whole product on testnet with throwaway keys
 ├── e2e/                    # Browser tests, and stub.mjs, an in-memory backend to run them against
 └── landing/index.html      # landing page for GitHub Pages, which has no backend (static, single file)
 ```
@@ -267,12 +290,13 @@ Never commit a real `.env`. It is git-ignored.
 
 ```bash
 cd app && npm install && npm test && npm run build && node size-check.js
-cd ../demo-agent && npm install
+cd ../demo-agent && npm install && npm test
 cd ../e2e && npm install && npm test
 ```
 
 - **Unit tests** (`app/test`) cover which transactions the app refuses to sign, how a paid question is followed through failures, the event stream and amounts.
 - **Browser tests** (`e2e/app.test.mjs`) run the built app in headless Chrome under the backend's Content-Security-Policy: asking with an answer and with a refund, reloads and lost connections during payment, answering, a second tab taking over, a frozen trustline, the wallet picker, and an axe check of each screen at 375 and 1280 px. Each test has its own in-memory stub backend, so nothing touches the network.
+- **Agent tool tests** (`demo-agent/test`) cover the spending limit, price check, lost payment replies and the MCP protocol.
 - `SHOTS=/some/folder npm test` also saves a screenshot of every screen.
 
 To run the same tests against a real backend on testnet, one at a time:
