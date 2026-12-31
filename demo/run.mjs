@@ -155,12 +155,16 @@ try {
   console.log('5/5  An agent asks two questions, 0.25 test USDC each, holding no XLM');
   const balance = async () => (await json(`${HORIZON}/accounts/${asker.publicKey()}`)).balances.find((b) => b.asset_code === 'USDC').balance;
   for (const [question, options, want] of [['Is a tomato a fruit?', ['Yes', 'No'], 'resolved'], [DISPUTED, undefined, 'refunded']]) {
-    const quote = await request('/oracle', { method: 'POST', body: { question, payer: asker.publicKey(), ...(options ? { options } : {}) } });
+    const quote = await retry('asking', () => request('/oracle', { method: 'POST', body: { question, payer: asker.publicKey(), ...(options ? { options } : {}) } }));
     if (quote.status !== 402) throw new Error(`asking failed: HTTP ${quote.status} ${quote.body.error ?? ''}`);
     const c = quote.body;
     const tx = await retry('payment', () => buildSignedSubmit(asker, c));
-    const paid = await ok(request('/sponsor/pay', { method: 'POST', body: { xdr: tx.toXDR(), payerAddress: asker.publicKey(), questionId: c.questionId } }), 'payment');
-    console.log(`\n     “${question}”\n     paid      ${explorer('tx', paid.hash)}`);
+    // The service answers within 150 seconds, when the payment has expired at the latest. Only a refusal is
+    // final: after a lost reply it may well have been paid, so follow the question and never pay again.
+    const paid = await ok(request('/sponsor/pay', {
+      method: 'POST', body: { xdr: tx.toXDR(), payerAddress: asker.publicKey(), questionId: c.questionId }, signal: AbortSignal.timeout(180_000),
+    }), 'payment').catch((e) => { if (e.status >= 400 && e.status < 500) throw e; return null; });
+    console.log(`\n     “${question}”\n     ${paid ? `paid      ${explorer('tx', paid.hash)}` : 'The network is slow to confirm the payment, still following it'}`);
     const { body: r } = await awaitResult(c);
     if (r.status !== want) throw new Error(`expected this question to be ${want}, got ${JSON.stringify(r)}`);
     if (r.status === 'resolved') console.log(`     answer    ${r.answer}: ${r.matchingWorkers} of ${r.totalAnswers} agreed and share 80%\n     paid out  ${explorer('tx', r.payoutTx)}`);
