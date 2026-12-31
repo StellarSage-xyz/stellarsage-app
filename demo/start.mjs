@@ -17,13 +17,26 @@ const npm = (dir, ...args) => new Promise((resolve, reject) => {
   p.on('close', (code) => (code ? reject(new Error(`npm ${args.join(' ')} failed in ${dir}/\n${out.slice(-2000)}`)) : resolve()));
 });
 
+// Tries again, because a slow connection can drop one of the many downloads. `npm ci` starts from scratch.
+async function install(dir, tries = 3) {
+  for (let i = 1; ; i += 1) {
+    try { return await npm(dir, 'ci', '--no-audit', '--no-fund'); } catch (e) {
+      if (i >= tries) throw e;
+      console.log(`     Installing ${dir}/ failed, trying again (${i + 1} of ${tries})`);
+    }
+  }
+}
+
 try {
   console.log('1/5  Installing and building (a few minutes the first time)');
-  await Promise.all([
-    npm('demo-agent', 'ci', '--no-audit', '--no-fund'),
-    npm('demo', 'ci', '--no-audit', '--no-fund'),
-    npm('app', 'ci', '--no-audit', '--no-fund').then(() => npm('app', 'run', 'build')),
+  // Waits for all of them, also when one fails: an npm left running would break the next attempt.
+  const steps = await Promise.allSettled([
+    install('demo-agent'),
+    install('demo'),
+    install('app').then(() => npm('app', 'run', 'build')),
   ]);
+  const failed = steps.find((s) => s.status === 'rejected');
+  if (failed) throw failed.reason;
   await import('./run.mjs');
 } catch (e) {
   console.error(`\nThe demo stopped: ${e.message}`);
