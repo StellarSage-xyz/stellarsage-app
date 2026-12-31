@@ -16,7 +16,7 @@ export function pick(answer, options) {
 }
 
 // answer: a string, or a function of the question event. Runs until `signal` aborts or another connection replaces it.
-export async function runWorker(kp, answer, { signal, backend = BACKEND, log = console.log, onEvent = () => {}, wait = backoff } = {}) {
+export async function runWorker(kp, answer, { signal, backend = BACKEND, log = console.log, onEvent = () => {}, wait = backoff, delay = 0 } = {}) {
   const name = kp.publicKey().slice(0, 6);
   let token = null;
   let attempt = 0;
@@ -37,6 +37,7 @@ export async function runWorker(kp, answer, { signal, backend = BACKEND, log = c
         if (event === 'question') {
           const text = typeof answer === 'function' ? answer(data) : pick(answer, data.options);
           if (text == null) continue;
+          if (delay) await pause(delay, signal);
           const r = await request('/app/answer', { method: 'POST', token, backend, signal, body: { questionId: data.questionId, answer: text } });
           log(`[${name}] "${data.question}" → "${text}" (${r.status}${r.body.code ? ` ${r.body.code}` : ''})`);
         }

@@ -18,6 +18,7 @@ jobs:
           cache-dependency-path: |
             app/package-lock.json
             demo-agent/package-lock.json
+            demo/package-lock.json
             e2e/package-lock.json
       - name: Test and build the app
         working-directory: app
@@ -25,11 +26,14 @@ jobs:
       - name: Check the initial JavaScript stays under 100 KB gzipped
         working-directory: app
         run: node size-check.js
-      - name: Install and syntax-check the demo agents
+      - name: Test the agent tool and syntax-check the demo agents
         working-directory: demo-agent
-        run: npm ci && for f in *.js; do node --check "$f"; done
+        run: npm ci && npm test && for f in *.js; do node --check "$f"; done
+      - name: Install and syntax-check the demo
+        working-directory: demo
+        run: npm ci && for f in *.mjs; do node --check "$f"; done
       - name: No high or critical advisories
-        run: for d in app demo-agent e2e; do (cd "$d" && npm audit --audit-level=high) || exit 1; done
+        run: for d in app demo-agent demo e2e; do (cd "$d" && npm audit --audit-level=high) || exit 1; done
       - name: Install e2e deps
         working-directory: e2e
         run: npm ci && npx puppeteer browsers install chrome

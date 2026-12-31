@@ -1,0 +1,13 @@
+{
+  "name": "stellarsage",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "demo": "node demo/start.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
