@@ -1,0 +1,14 @@
+{
+  "name": "stellarsage-demo",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "stellarsage-backend": "https://codeload.github.com/StellarSage-xyz/stellarsage-backend/tar.gz/276a05c3e947f3a056e14ab65860f72b108e7bad"
+  },
+  "overrides": {
+    "axios": "^1.23.0"
+  }
+}
