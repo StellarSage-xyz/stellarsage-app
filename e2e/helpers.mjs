@@ -125,10 +125,11 @@ export async function enter(page, inspect = false) {
   }
 }
 
-export async function askQuestion(page, question, { choice } = {}) {
+export async function askQuestion(page, question, { choice = 'yesno', mine } = {}) {
   await at(page, 'compose');
   await page.type('#question', question);
-  if (choice) await click(page, `input[name=kind][value=${choice}]`);
+  await click(page, `input[name=kind][value=${choice}]`);
+  if (mine) await page.type('#mine', mine);
   await click(page, '#review-btn');
   await at(page, 'review');
   await click(page, '#pay-btn');

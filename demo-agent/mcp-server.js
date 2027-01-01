@@ -99,10 +99,10 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === import.meta.filename
   };
   const server = new McpServer({ name: 'stellarsage', version: '0.2.0' });
   server.registerTool('ask_human', {
-    title: 'Ask people',
-    description: 'Ask real people a question that software cannot settle alone: a judgement call, a check against the real world, or a dispute. '
+    title: 'Ask people to check a study answer',
+    description: 'Ask real people to check a study answer or an explanation when you, a tutoring assistant, are not sure it is right. '
       + 'Costs 0.25 testnet USDC, refunded in full unless enough people agree. Takes up to about a minute. '
-      + 'Prefer options: people agree more easily. The question is public, so never include secrets or personal data.',
+      + 'Prefer options, such as Correct and Not correct: people agree more easily. They are not verified teachers, and it must not be used for exams or graded work. The question is public, so never include secrets or personal data.',
     inputSchema: { question: z.string().min(1).max(2000), options: z.array(z.string().min(1).max(200)).min(2).max(6).optional().describe('Answers to choose from') },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   }, reply(tools.askHuman));

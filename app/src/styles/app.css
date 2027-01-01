@@ -32,8 +32,8 @@
 .alt { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 1.5rem !important; }
 
 /* One primary action per screen */
-.cta { display: flex; align-items: center; justify-content: center; gap: .6em; width: 100%; min-height: 3rem; padding: .6em 1.4em; border-radius: 2em; background: var(--fg); color: var(--bg); font-size: 1.05rem; font-weight: 500; cursor: pointer; transition: background .2s; }
-.cta:hover { background: #fff; }
+.cta { display: flex; align-items: center; justify-content: center; gap: .6em; width: 100%; min-height: 3rem; padding: .6em 1.4em; border-radius: 2em; background: var(--accent); color: var(--bg); font-size: 1.05rem; font-weight: 500; cursor: pointer; transition: background .2s; }
+.cta:hover { background: #ffe09a; }
 .quiet { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 2.75rem; padding: .4em 1.1em; border-radius: 2em; border: 1px solid rgba(255,255,255,.22); color: var(--fg); font-size: .95rem; cursor: pointer; background: transparent; }
 .quiet:hover { border-color: rgba(255,255,255,.5); }
 .cta[aria-disabled], .quiet[aria-disabled] { cursor: progress; }
@@ -50,7 +50,7 @@
 .notice.warn { background: rgba(233,194,135,.08); border-color: rgba(233,194,135,.35); color: #f2d6a8; }
 
 /* Forms. 16px or larger, so phones don't zoom in on focus. */
-.field { width: 100%; min-height: 3rem; font-size: 1.0625rem; line-height: 1.4; padding: .65em .85em; border-radius: .75rem; background: #0c0c10; color: var(--fg); border: 1px solid rgba(255,255,255,.34); }
+.field { width: 100%; min-height: 3rem; font-size: 1.0625rem; line-height: 1.4; padding: .65em .85em; border-radius: .75rem; background: #0a1511; color: var(--fg); border: 1px solid rgba(255,255,255,.34); }
 .field::placeholder { color: rgba(255,255,255,.5); }
 textarea.field { resize: vertical; display: block; }
 .field-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -61,8 +61,8 @@ fieldset .label { margin-bottom: .5rem; }
 .kind { display: flex; align-items: center; gap: .8rem; min-height: 3.25rem; padding: .5rem 1rem; border: 1px solid rgba(255,255,255,.14); cursor: pointer; margin-top: -1px; }
 .kind:first-of-type { border-radius: .75rem .75rem 0 0; } .kind:last-of-type { border-radius: 0 0 .75rem .75rem; }
 .kind:has(:checked) { background: rgba(255,255,255,.08); }
-.kind:has(:focus-visible) { outline: 2px solid #8b8bff; outline-offset: 1px; position: relative; }
-.kind input { width: 1.15rem; height: 1.15rem; accent-color: #f0f0f2; flex: none; }
+.kind:has(:focus-visible) { outline: 2px solid #9ec5ff; outline-offset: 1px; position: relative; }
+.kind input { width: 1.15rem; height: 1.15rem; accent-color: #f4f1e6; flex: none; }
 .kind input:focus-visible { outline: none; }
 .kind > span { display: flex; flex-direction: column; }
 .choices:empty { display: none; }
@@ -98,7 +98,7 @@ fieldset .label { margin-bottom: .5rem; }
 .account .mono { font-size: .85rem; color: var(--muted); }
 .account-balance:empty { display: none; }
 @media (max-width: 479px) { .account:has(.account-balance:not(:empty)) .mono { display: none; } }
-.account-panel { position: absolute; right: 0; top: calc(100% + .5rem); z-index: 30; width: min(21rem, calc(100vw - 2.5rem)); background: #1b1b20; border: 1px solid rgba(255,255,255,.14); border-radius: 1rem; padding: 1.25rem; box-shadow: 0 1.5rem 3rem rgba(0,0,0,.5); }
+.account-panel { position: absolute; right: 0; top: calc(100% + .5rem); z-index: 30; width: min(21rem, calc(100vw - 2.5rem)); background: #1a3028; border: 1px solid rgba(255,255,255,.14); border-radius: 1rem; padding: 1.25rem; box-shadow: 0 1.5rem 3rem rgba(0,0,0,.5); }
 .account-panel > * + *, .test-key > * + * { margin-top: .75rem; }
 .account-panel p { margin-bottom: 0; }
 .account-panel .quiet { width: 100%; }
@@ -128,6 +128,6 @@ fieldset .label { margin-bottom: .5rem; }
 .prose .panel strong { color: var(--fg); font-weight: 500; }
 .prose ul { padding-left: 1.2rem; list-style: disc; } .prose li + li { margin-top: .6rem; }
 .prose .panel { scroll-margin-top: 1rem; }
-.code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85rem; line-height: 1.6; background: #0c0c10; border-radius: .75rem; padding: 1rem; overflow-x: auto; margin-bottom: 0; }
+.code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85rem; line-height: 1.6; background: #0a1511; border-radius: .75rem; padding: 1rem; overflow-x: auto; margin-bottom: 0; }
 
 @media (prefers-reduced-motion: reduce) { .spinner, .steps .now .dot { animation-duration: 0s; animation: none; } .bar-fill { transition: none; } }

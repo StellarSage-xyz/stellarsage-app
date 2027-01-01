@@ -22,9 +22,9 @@ let poll = null;
 // ---------- online / offline ----------
 function offlineScreen(message) {
   draw('offline', panel(
-    h('h2', {}, 'Ready when you are'),
+    h('h2', {}, 'Ready to help someone learn?'),
     message && notice('info', message),
-    h('p', {}, `Go online and questions show up here. You get about ${Math.round(state.config.quorumTimeoutMs / 1000)} seconds for each. When your answer matches the others, your share is paid to your wallet.`),
+    h('p', {}, `Go online and study questions show up here. Answer the ones you know. You get about ${Math.round(state.config.quorumTimeoutMs / 1000)} seconds for each. When your answer matches the others, your share is paid to your wallet.`),
     primary('Go online', goOnline, { id: 'online-btn' })));
 }
 
@@ -137,7 +137,7 @@ function nextQuestion() {
 function waitingScreen() {
   draw('online', outcome && h('section', { class: `panel outcome ${outcome.kind}` },
     outcome.big && h('p', { class: 'big', 'data-earned': true }, outcome.big), h('p', {}, outcome.text), outcome.link && h('p', {}, outcome.link)),
-  panel(linkState(), h('h2', {}, 'Waiting for the next question'),
+  panel(linkState(), h('h2', {}, 'Waiting for the next study question'),
     h('p', { class: 'hint' }, 'Keep this tab open. The tab title changes when a question arrives.'),
     secondary('Go offline', () => goOffline(), { id: 'offline-btn' })));
 }
@@ -185,7 +185,7 @@ function questionScreen(q) {
   }
 
   draw('question', panel(
-    h('div', { class: 'field-head' }, h('p', { class: 'eyebrow' }, 'New question'), clock),
+    h('div', { class: 'field-head' }, h('p', { class: 'eyebrow' }, 'New study question'), clock),
     h('div', { class: 'bar', 'aria-hidden': 'true' }, bar),
     h('h2', { class: 'question' }, q.question), controls,
     h('div', { class: 'field-head' }, linkState(), h('p', { class: 'hint', id: 'more' }))));

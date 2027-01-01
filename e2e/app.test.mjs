@@ -43,6 +43,26 @@ describe('app', { concurrency: LIVE ? 1 : 2 }, () => {
     assert.equal(await page.evaluate(() => localStorage['stellarsage.pending']), '[]');
   });
 
+  scenario('ask: check my answer, with the verdict and a clean form afterwards', {}, async (s) => {
+    const page = await s.page('/ask', { secret: payerSecret() });
+    await enter(page);
+    if (!LIVE) { await s.fund(page); await clickText(page, 'Check again now'); }
+    await at(page, 'compose');
+    await page.type('#question', 'What is 7 × 8?');
+    await click(page, '#review-btn'); // "Check my answer" is the first choice, and needs an answer
+    await until(page, () => /Type your own answer too/.test(document.getElementById('view').innerText));
+    await page.type('#mine', '54');
+    assert.match(await text(page), /18 or over.*not verified teachers.*graded work/s); // said before paying
+    await check(page, 'compose-check');
+    await s.workers(['Not correct', 'Not correct', 'Correct']);
+    await click(page, '#review-btn');
+    await at(page, 'review');
+    assert.match(await text(page), /What is 7 × 8\?\s+My answer: 54/);
+    await click(page, '#pay-btn');
+    await at(page, 'resolved');
+    assert.match(await text(page), /Not correct.*2 of 3 people agreed.*not verified teachers/s);
+  });
+
   scenario('ask: refunded, with the reason and the refund link', {}, async (s) => {
     const page = await s.page('/ask', { secret: payerSecret() });
     await enter(page);
@@ -149,6 +169,7 @@ describe('app', { concurrency: LIVE ? 1 : 2 }, () => {
     await at(page, 'compose');
     tamper = 'amount';
     await page.type('#question', 'Fair price?');
+    await click(page, 'input[name=kind][value=yesno]');
     await click(page, '#review-btn');
     await page.waitForSelector('.notice.err:not([hidden])');
     assert.match(await text(page), /price or payment details changed/);
@@ -185,6 +206,7 @@ describe('app', { concurrency: LIVE ? 1 : 2 }, () => {
 
     // The form still explains itself after a failed request.
     await page.type('#question', 'Typo?');
+    await click(page, 'input[name=kind][value=yesno]');
     await click(page, '#review-btn');
     await says(/can’t reach StellarSage/);
     await page.$eval('#question', (t) => { t.value = ''; });
@@ -195,6 +217,7 @@ describe('app', { concurrency: LIVE ? 1 : 2 }, () => {
     // A node error says that nothing was charged.
     mode = 'rpc-error';
     await page.type('#question', 'Typo?');
+    await click(page, 'input[name=kind][value=yesno]');
     await click(page, '#review-btn');
     await click(page, '#pay-btn');
     await says(/Nothing was charged/);
@@ -389,6 +412,6 @@ describe('app', { concurrency: LIVE ? 1 : 2 }, () => {
     await page.setViewport({ width: 375, height: 740 });
     await click(page, '#menu-btn');
     assert.ok(await page.$('#menu:not([hidden]) a[href="/ask"]'));
-    assert.deepEqual(await page.$$eval('main a.btn', (as) => as.map((a) => a.getAttribute('href')).filter((h) => h.startsWith('/'))), ['/ask', '/work', '/ask']);
+    assert.deepEqual(await page.$$eval('main a.btn', (as) => as.map((a) => a.getAttribute('href')).filter((h) => h.startsWith('/'))), ['/ask', '/ask', '/work', '/ask']);
   });
 });
