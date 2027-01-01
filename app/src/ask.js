@@ -6,20 +6,21 @@ import { fundsScreen, refreshFunds, session, start, state } from './lib/gate.js'
 import { formatStroops, toStroops } from './lib/money.js';
 import { follow } from './lib/question.js';
 import { pendingStore } from './lib/storage.js';
+import { draftFrom, optionsOf, questionText } from './lib/study.js';
 import * as wallet from './lib/wallet.js';
 
 const MAX_QUESTION = 500;
+const blank = (kind = 'check') => ({ question: '', mine: '', kind, choices: ['', ''] });
 const extra = document.getElementById('extra');
 const usdc = (stroops) => `${formatStroops(stroops)} USDC`;
 const panel = (...c) => h('section', { class: 'panel' }, ...c);
 
 let gate;
-let draft = { question: '', kind: 'yesno', choices: ['', ''] };
+let draft = blank();
 let challenge = null; // the server's offer for `draft`, reused while it is unchanged and fresh
 let watching = null; // AbortController of the question on screen
 
 const price = () => BigInt(state.config.priceStroops);
-const optionsOf = (d) => (d.kind === 'yesno' ? ['Yes', 'No'] : d.kind === 'choices' ? d.choices.map((c) => c.trim()).filter(Boolean) : null);
 
 // ---------- where to go after sign-in ----------
 async function home() {
@@ -38,10 +39,13 @@ function compose(message) {
   const count = h('span', { class: 'hint count' }, `${draft.question.length}/${MAX_QUESTION}`);
   const text = h('textarea', {
     id: 'question', class: 'field', rows: 3, maxlength: MAX_QUESTION, required: true, value: draft.question,
-    placeholder: 'Is this headline about a real event?', oninput: () => { draft.question = text.value; count.textContent = `${text.value.length}/${MAX_QUESTION}`; },
+    placeholder: 'What is the derivative of x²?', oninput: () => { draft.question = text.value; count.textContent = `${text.value.length}/${MAX_QUESTION}`; },
   });
+  const mine = h('input', { id: 'mine', type: 'text', class: 'field', maxlength: 200, autocomplete: 'off', value: draft.mine, placeholder: '2x', oninput: () => { draft.mine = mine.value; } });
+  const mineBox = h('div', { class: 'choices' });
   const choicesBox = h('div', { class: 'choices' });
   const drawChoices = (focusLast) => {
+    mineBox.replaceChildren(...(draft.kind === 'check' ? [h('label', { for: 'mine', class: 'label' }, 'Your answer'), mine] : []));
     choicesBox.replaceChildren();
     if (draft.kind !== 'choices') return;
     choicesBox.append(...draft.choices.map((c, i) => h('div', { class: 'choice-row' },
@@ -65,6 +69,7 @@ function compose(message) {
       problem.hidden = true;
       clearFailure(form);
       if (!text.value.trim()) return fail('Type your question first.', text);
+      if (draft.kind === 'check' && !mine.value.trim()) return fail('Type your own answer too, so people can check it.', mine);
       const options = optionsOf(draft);
       if (options && options.length < 2) return fail('Add at least two choices.', choicesBox.querySelector('input'));
       if (options && new Set(options.map((o) => o.toLowerCase())).size !== options.length) return fail('Each choice must be different.', choicesBox.querySelector('input'));
@@ -73,13 +78,15 @@ function compose(message) {
   },
   h('div', { class: 'field-head' }, h('label', { for: 'question', class: 'label' }, 'Question'), count),
   text,
-  h('fieldset', {}, h('legend', { class: 'label' }, 'Kind of answer'),
-    kind('yesno', 'Yes or no', 'The easiest to agree on'),
-    kind('choices', 'My own choices', 'Two to six'),
+  h('fieldset', {}, h('legend', { class: 'label' }, 'What do you need?'),
+    kind('check', 'Check my answer', 'People say if it’s correct or not'),
+    kind('yesno', 'Yes or no', 'For a question with a clear answer'),
+    kind('choices', 'Multiple choice', 'Two to six choices'),
     kind('text', 'Short answer', 'A name, number or a few words')),
-  choicesBox, crowd(state.config.onlineWorkers), problem, submit);
+  mineBox, choicesBox, crowd(state.config.onlineWorkers), problem, submit,
+  h('p', { class: 'hint' }, 'For adult learners, 18 or over. The people who answer are not verified teachers. Don’t use it for graded work or exams, and leave out names and personal details.'));
   drawChoices();
-  return show('compose', panel(h('h2', {}, 'What do you want to know?'), message && notice('info', message), form));
+  return show('compose', panel(h('h2', {}, 'What are you studying?'), message && notice('info', message), form));
 }
 
 // Says plainly when a question will probably just be refunded.
@@ -91,7 +98,7 @@ function crowd(online) {
 }
 
 async function prepare() {
-  const want = { question: draft.question.trim(), options: optionsOf(draft), payer: wallet.current().address };
+  const want = { question: questionText(draft), options: optionsOf(draft), payer: wallet.current().address };
   const key = JSON.stringify(want);
   if (challenge?.key === key && new Date(challenge.expiresAt) - Date.now() > 6 * 60_000) {
     state.config.onlineWorkers = (await getConfig()).onlineWorkers;
@@ -167,7 +174,7 @@ async function watch(p) {
   watching?.abort();
   const ctl = new AbortController();
   watching = ctl;
-  const steps = ['Payment locked in escrow', 'People are answering', 'Settling on Stellar'].map((t) => h('li', {}, h('span', { class: 'dot', 'aria-hidden': 'true' }), h('span', {}, t)));
+  const steps = ['Payment locked in escrow', 'People are checking it', 'Settling on Stellar'].map((t) => h('li', {}, h('span', { class: 'dot', 'aria-hidden': 'true' }), h('span', {}, t)));
   const status = h('p', { class: 'hint wait-status', role: 'status' });
   const setStep = (n) => steps.forEach((li, i) => {
     li.className = i < n ? 'done' : i === n ? 'now' : '';
@@ -238,7 +245,7 @@ function humanReason(reason) {
 
 function result(p, r) {
   const again = (label = 'Ask another question', keep = false) => primary(label, () => {
-    if (!keep) draft = { question: '', kind: draft.kind, choices: ['', ''] };
+    if (!keep) draft = blank(draft.kind);
     if (!session()) return gate.next(); // recovered without a sign-in
     return run(document.getElementById('again-btn'), 'Loading…', async () => {
       state.config = await getConfig();
@@ -255,6 +262,7 @@ function result(p, r) {
       h('h2', { class: 'answer' }, r.answer ?? 'Answered'),
       h('p', { class: 'question small' }, p.question),
       r.totalAnswers > 0 && h('p', {}, `${r.matchingWorkers} of ${r.totalAnswers} people agreed (${Math.round(r.confidence * 100)}%).`),
+      h('p', { class: 'hint' }, 'They are other people online, not verified teachers. Compare it with your course material.'),
       link(r.payoutTx, 'See the payout on stellar.expert'),
       again()));
   }
@@ -269,9 +277,7 @@ function result(p, r) {
       again()));
   }
   if (r.status === 'not_paid') {
-    draft.question = p.question;
-    draft.kind = !p.options ? 'text' : p.options.join() === 'Yes,No' ? 'yesno' : 'choices';
-    if (draft.kind === 'choices') draft.choices = [...p.options];
+    draft = draftFrom(p);
     return show('not-paid', panel(
       h('h2', {}, 'The payment didn’t go through'),
       h('p', { class: 'question small' }, p.question),
@@ -328,7 +334,7 @@ gate = start({
     watching?.abort();
     watching = null;
     challenge = null;
-    draft = { question: '', kind: 'yesno', choices: ['', ''] };
+    draft = blank();
     extra.replaceChildren();
   },
   onReady: home,
