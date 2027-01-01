@@ -4,7 +4,7 @@
 
 > Everything that talks to the StellarSage backend from outside: the web app for asking and answering, headless demo agents, browser tests, and the product landing page.
 
-Part of **StellarSage**, a pay-per-question human oracle settled on Stellar. See [Architecture and repositories](#architecture-and-repositories) for how the three repos fit together.
+Part of **StellarSage**: study answers, checked by people, settled on Stellar. See [Architecture and repositories](#architecture-and-repositories) for how the three repos fit together.
 
 ## Contents
 
@@ -22,9 +22,13 @@ Part of **StellarSage**, a pay-per-question human oracle settled on Stellar. See
 
 ## What is StellarSage?
 
-StellarSage is a **pay-per-question human-intelligence oracle**. Any program can send a question to one HTTP endpoint and get back an answer that real people agreed on, with the payment settled on the Stellar network in the same request.
+StellarSage gives students a **second opinion on a study answer**. You type the question and the answer you came up with, and people who are online say if it's correct. You pay 0.25 USDC, and only if enough of them agree. Otherwise you get all of it back.
 
-It's built for questions that software can't answer well alone: judgement calls, checking facts against the real world, labelling, and disputes. An AI agent, a backend job or a person can call it like any other API.
+**Who it's for:** adult learners, 18 or over, who study on their own or at a university and have nobody to ask right now. Study tools and AI tutors can use the same thing through one HTTP endpoint.
+
+**What it isn't:** the people who answer are not verified teachers, so an answer is a second opinion, not a grade. It is not for children, exams or graded work. Nothing checks age or qualifications yet, which has to be solved before any use in schools.
+
+In the code and the API, the people who answer are called *workers* and the service is called the *oracle*.
 
 **The promise:** every paid question ends in exactly one of two ways:
 
@@ -44,13 +48,13 @@ git clone https://github.com/StellarSage-xyz/stellarsage-app && cd stellarsage-a
 npm run demo             # Node.js 22.13 or later; no keys, wallet or settings needed
 ```
 
-It makes throwaway testnet accounts, deploys a fresh copy of the live v0.2 contract, starts the backend and three simulated workers, and then has an agent holding no XLM pay for two questions. One is answered and paid out, one is refunded because nobody agreed, and it prints the explorer link of every step. Then it stays up, so you can ask and answer in the web app yourself.
+It makes throwaway testnet accounts, deploys a fresh copy of the live v0.2 contract, starts the backend and three simulated workers, and then has a student account holding no XLM pay for two questions. In one, people check the student's answer and are paid; the other is refunded because nobody agreed, and it prints the explorer link of every step. Then it stays up, so you can ask and answer in the web app yourself.
 
 **What is simulated:** the three workers are scripts, not people, and the money is a test token called USDC that the demo issues itself. Without an `ANTHROPIC_API_KEY`, answers are compared by exact match instead of by Claude. The contract, the payments and the settlements are real testnet transactions.
 
-### Give your AI agent a person to ask
+### Let an AI tutor ask a person
 
-`demo-agent/mcp-server.js` is an [MCP](https://modelcontextprotocol.io) server with two tools. `ask_human` pays 0.25 USDC and returns what people agreed on; `get_answer` picks up a question that took longer than a minute. For Claude Code, after `npm install` in `demo-agent`:
+When a tutoring assistant isn't sure an answer is right, it can ask people instead of guessing. `demo-agent/mcp-server.js` is an [MCP](https://modelcontextprotocol.io) server with two tools. `ask_human` pays 0.25 USDC and returns what people agreed on; `get_answer` picks up a question that took longer than a minute. For Claude Code, after `npm install` in `demo-agent`:
 
 ```bash
 claude mcp add stellarsage -e BACKEND_URL=http://localhost:4000 -e AGENT_SECRET=S... -- node /path/to/stellarsage-app/demo-agent/mcp-server.js

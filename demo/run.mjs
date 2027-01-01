@@ -138,9 +138,9 @@ try {
 
   // Two agree and one does not. For the second question everybody says something else.
   // They take their time, so that you can answer a question yourself on /work.
-  const DISPUTED = 'Which colour is the best?';
+  const DISPUTED = 'In one word, what is the main theme of Hamlet?';
   const answers = [[6000, 'Yes'], [8000, 'Yes'], [15000, 'No']].map(([ms, text], i) => ({ ms, say: (q) => {
-    if (q.question === DISPUTED) return ['Red', 'Green', 'Blue'][i];
+    if (q.question === DISPUTED) return ['Revenge', 'Madness', 'Death'][i];
     if (!q.options) return i < 2 ? 'A simulated answer' : 'Another simulated answer';
     return i < 2 ? q.options.find((o) => o === text) ?? q.options[0] : q.options.at(-1);
   } }));
@@ -152,9 +152,9 @@ try {
   while (online < 3) await sleep(200);
   await send('test money', [Operation.payment({ destination: asker.publicKey(), asset: usdc, amount: '5' })], [issuer]);
 
-  console.log('5/5  An agent asks two questions, 0.25 test USDC each, holding no XLM');
+  console.log('5/5  A student asks two questions, 0.25 test USDC each, holding no XLM');
   const balance = async () => (await json(`${HORIZON}/accounts/${asker.publicKey()}`)).balances.find((b) => b.asset_code === 'USDC').balance;
-  for (const [question, options, want] of [['Is a tomato a fruit?', ['Yes', 'No'], 'resolved'], [DISPUTED, undefined, 'refunded']]) {
+  for (const [question, options, want] of [['What is the derivative of x²?\n\nMy answer: 2x', ['Correct', 'Not correct'], 'resolved'], [DISPUTED, undefined, 'refunded']]) {
     const quote = await retry('asking', () => request('/oracle', { method: 'POST', body: { question, payer: asker.publicKey(), ...(options ? { options } : {}) } }));
     if (quote.status !== 402) throw new Error(`asking failed: HTTP ${quote.status} ${quote.body.error ?? ''}`);
     const c = quote.body;
@@ -164,7 +164,7 @@ try {
     const paid = await ok(request('/sponsor/pay', {
       method: 'POST', body: { xdr: tx.toXDR(), payerAddress: asker.publicKey(), questionId: c.questionId }, signal: AbortSignal.timeout(180_000),
     }), 'payment').catch((e) => { if (e.status >= 400 && e.status < 500) throw e; return null; });
-    console.log(`\n     “${question}”\n     ${paid ? `paid      ${explorer('tx', paid.hash)}` : 'The network is slow to confirm the payment, still following it'}`);
+    console.log(`\n     “${question.replace('\n\n', ' ')}”\n     ${paid ? `paid      ${explorer('tx', paid.hash)}` : 'The network is slow to confirm the payment, still following it'}`);
     const { body: r } = await awaitResult(c);
     if (r.status !== want) throw new Error(`expected this question to be ${want}, got ${JSON.stringify(r)}`);
     if (r.status === 'resolved') console.log(`     answer    ${r.answer}: ${r.matchingWorkers} of ${r.totalAnswers} agreed and share 80%\n     paid out  ${explorer('tx', r.payoutTx)}`);
